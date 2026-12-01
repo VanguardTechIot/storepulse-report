@@ -554,4 +554,10 @@
     <td>Joaquín Carranza</td>
     <td>Se actualizaron al Sprint 3 los Bounded Contexts del Capítulo IV (Edge Gateway con su propia clave, nodos detectados y su registro, telemetría restringida a la galería del Edge, pago con Stripe Checkout y correo de alertas de emergencia al administrador), la sección 6.1 (entornos, versiones, guías de estilo y despliegue), se agregó el Sprint 3 (6.2.3) con su planificación, backlog, evidencias de desarrollo, pruebas, ejecución, despliegue y colaboración, se completaron las entrevistas de validación (6.3) con tres por segmento, se actualizaron las conclusiones y recomendaciones, el Student Outcome con el bloque TB2 de cada integrante y la fecha de la portada, y se agregaron los videos de exposición AV1 y AV2 en el Anexo A.</td>
   </tr>
+  <tr>
+    <td>4.0.1</td>
+    <td>01/12/26</td>
+    <td>Joaquín Carranza</td>
+    <td>Se agregó en Collaboration Insights el reporte de colaboración de la entrega del TB2 por integrante, con la evidencia de GitHub Pulse (30 de octubre al 30 de noviembre de 2026) y el Network Graph de la ramificación con GitFlow; además, se incorporó en el Anexo A el enlace a la grabación de la exposición del TB2.</td>
+  </tr>
 </table>
