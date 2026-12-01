@@ -189,6 +189,20 @@ La validación estuvo orientada a identificar posibles dificultades de navegaci�
 
 <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
   <tr><th colspan="2" style="text-align: left;">Entrevista #2</th></tr>
+  <tr><td>Nombre</td><td>Fernanda</td></tr>
+  <tr><td>Apellidos</td><td>Saravia</td></tr>
+  <tr><td>Edad</td><td>26 años</td></tr>
+  <tr><td>Distrito</td><td>Lima Metropolitana</td></tr>
+  <tr><td>Rol</td><td>Inquilino de Local Comercial</td></tr>
+  <tr><td>Evidencia</td><td><img src="../../assets/videos/interviews/Validation_Fernanda.png" alt="Entrevista - Fernanda Saravia" width="420"/></td></tr>
+  <tr><td>Link</td><td><a href="https://is.gd/HuJfmv">https://is.gd/HuJfmv</a></td></tr>
+  <tr><td>Timing donde inicia la entrevista</td><td>00:00 min</td></tr>
+  <tr><td>Duración de la entrevista</td><td>06:46 min</td></tr>
+  <tr><td>Resumen</td><td>En la entrevista de validación, Fernanda Saravia, inquilina de 26 años que desde hace poco más de dos años tiene un puesto de accesorios para celulares (cases, cargadores, audífonos y micas) y que usa habitualmente WhatsApp, Yape, Plin, TikTok y la aplicación de su banco, evalúa la versión móvil de StorePulse. Indica que comprendió de inmediato que la plataforma reúne la seguridad de su puesto y el cobro de luz y agua en un solo lugar, y que el menú inferior le resultó familiar; los textos se leen bien en su celular, aunque algunos números de los gráficos se ven pequeños, al inicio no sabía si los mensajes iban dirigidos a la administración o a otros inquilinos, y le costó encontrar el historial de pagos dentro de recibos. Valora las notificaciones de seguridad porque, al cerrar su puesto por la noche, le permiten saber al instante si ocurre algo, y considera especialmente útil la detección de humo por la cantidad de cables y cargadores conectados en la galería; las alertas le resultan claras porque indican qué pasó, en qué local y a qué hora. En cuanto a consumos y recibos, destaca ver su consumo real de electricidad en lugar de un promedio, el historial que reemplaza las capturas de sus pagos y los recordatorios de vencimiento, aunque sugiere explicar cómo se calcula cada monto del desglose. Considera que el chat con la administración le permite reportar problemas sin dejar su puesto, y propone mostrar el estado de cada reporte y adjuntar fotos. Califica la facilidad de uso con 8 y la utilidad con 9, destaca las alertas de seguridad y humo como la funcionalidad más valiosa, sugiere poder pagar los recibos con Yape o Plin desde la aplicación y recomendaría StorePulse a otros inquilinos.</td></tr>
+</table>
+
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+  <tr><th colspan="2" style="text-align: left;">Entrevista #2</th></tr>
   <tr><td>Nombre</td><td>Abraham</td></tr>
   <tr><td>Apellidos</td><td>Estrada</td></tr>
   <tr><td>Edad</td><td>25 años</td></tr>
