@@ -72,7 +72,7 @@ Proyecto
 
 <br>
 
-**Septiembre 2026**
+**Noviembre 2026**
 </div>
 
 <div style="page-break-after: always;"></div>
