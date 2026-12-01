@@ -1085,11 +1085,15 @@ Al cierre del **Sprint 3**, los productos de **StorePulse** se encuentran desple
 | **StorePulse Edge API** | Gateway en la red local de la galería (`python main.py`) | `2.0.0` | https://github.com/VanguardTechIot/storepulse-edge/releases/tag/2.0.0 |
 | **StorePulse Embedded** | Nodos ESP32 (PlatformIO) y simulaciones Wokwi | `2.0.1` | https://github.com/VanguardTechIot/storepulse-embdded-app/releases/tag/2.0.1 |
 
-La configuración de cada despliegue se describe en la sección 6.1.4. Las siguientes figuras muestran el despliegue de la REST API `2.1.0` en Railway y la distribución de la Mobile Application `2.0.1`:
+La configuración de cada despliegue se describe en la sección 6.1.4. Las siguientes figuras muestran el despliegue de la REST API `2.1.0` en Railway, la publicación de la Web Application `3.1.0` en Firebase Hosting (versión `f6d116` del 30/11/2026, que reemplaza a la `2.0.0` del 10/11/2026) y la distribución de la Mobile Application `2.0.1`:
 
 ![Despliegue de la REST API 2.1.0 en Railway](../../assets/sprints/sprint-3/deployment-railway-2.1.0.jpeg)
 
-![Distribución de StorePulse Mobile 2.0.1 en Firebase App Distribution](../../assets/sprints/sprint-3/deployment-app-distribution-2.0.1.jpeg)
+![Publicación de la Web Application 3.1.0 en Firebase Hosting](../../assets/sprints/sprint-3/deployment-firebase-hosting-3.1.0.png)
+
+La versión `2.0.1 (4)` de la Mobile Application se publicó en Firebase App Distribution el 30 de noviembre de 2026, con invitación a seis verificadores del equipo:
+
+![Distribución de StorePulse Mobile 2.0.1 en Firebase App Distribution](../../assets/sprints/sprint-3/deployment-app-distribution-2.0.1.png)
 
 ### 6.2.3.9. Team Collaboration Insights during Sprint
 
@@ -1107,7 +1111,7 @@ Las cifras corresponden al periodo del 16 al 30 de noviembre de 2026 y excluyen 
 
 En conjunto, el equipo registró **107 commits** en los cinco repositorios de producto durante el sprint. El 67 % se concentró en `storepulse-embdded-app`, con commits de los seis integrantes.
 
-Las siguientes figuras muestran la sección **Insights > Pulse** de GitHub de cada repositorio para el periodo del sprint:
+Las siguientes figuras muestran la sección **Insights > Pulse** de GitHub de cada repositorio con el periodo de un mes (30 de octubre al 30 de noviembre de 2026), que contiene el sprint completo; por ello, sus totales incluyen también commits de la última semana del Sprint 2 y superan los de la tabla anterior:
 
 ![GitHub Pulse del repositorio storepulse-embdded-app](../../assets/sprints/sprint-3/pulse-storepulse-embdded-app-tb2.png)
 
