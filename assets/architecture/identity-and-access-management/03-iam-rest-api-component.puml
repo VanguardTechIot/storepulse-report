@@ -19,7 +19,7 @@ Container_Boundary(restApi, "REST API - Spring Boot") {
 
     Component(queryHandlers, "Query Handlers", "Application Layer", "Resolves session and basic user information queries.")
 
-    Component(domainModel, "Identity & Access Domain", "Domain Layer", "Contains UserAccount, PasswordRecovery, UnauthorizedAccessAttempt and domain rules.")
+    Component(domainModel, "Identity & Access Domain", "Domain Layer", "Contains UserAccount, PasswordRecovery, UnauthorizedAccessAttempt, EdgeGateway and domain rules.")
 
     Component(repositoryImplementations, "Repository Implementations", "Infrastructure Layer", "Implements domain repository abstractions using Spring Data JPA.")
 
@@ -28,9 +28,15 @@ Container_Boundary(restApi, "REST API - Spring Boot") {
     Component(passwordHasher, "PasswordHasher", "Infrastructure Layer", "Protects the password before it is persisted.")
 
     Component(authorizationMiddleware, "Authorization Middleware", "Spring Security Filter", "Validates the access token on protected requests and enforces role-based access control.")
+
+    Component(edgeGatewayFilter, "EdgeGatewayAuthorizationFilter", "Spring Security Filter", "Authenticates the edge gateway from its X-Edge-Key header with the role EDGE_GATEWAY.")
+
+    Component(edgeBootstrap, "ApplicationReadyEventHandler", "Application Layer", "Registers on start the edge gateway configured in EDGE_BOOTSTRAP_KEY and links it to the gallery of EDGE_BOOTSTRAP_ADMIN_EMAIL.")
 }
 
-ContainerDb(database, "Database", "MySQL", "Stores user accounts, password recovery codes and unauthorized access attempts.")
+Container_Ext(edgeApi, "Edge API", "Python / Flask", "Edge gateway of the gallery.")
+
+ContainerDb(database, "Database", "MySQL", "Stores user accounts, password recovery codes, unauthorized access attempts and edge gateways.")
 
 System_Ext(notificationProvider, "Firebase Authentication", "External service used to deliver the password recovery code generated internally by the backend.")
 
@@ -53,5 +59,11 @@ Rel(authController, passwordHasher, "Validates and protects passwords")
 Rel(authorizationMiddleware, tokenService, "Validates access token")
 
 Rel(passwordRecoveryController, notificationProvider, "Sends recovery code", "HTTPS")
+
+Rel(edgeApi, edgeGatewayFilter, "Sends X-Edge-Key", "HTTPS")
+
+Rel(edgeGatewayFilter, queryHandlers, "Finds the gateway by the hash of its key")
+
+Rel(edgeBootstrap, commandHandlers, "Registers the edge gateway")
 
 @enduml

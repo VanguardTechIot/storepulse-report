@@ -12,11 +12,10 @@ title StorePulse - REST API Component View - Subscriptions and Payments
 
 Container_Boundary(restApi, "REST API") {
     Component(plansController, "SubscriptionPlansController", "Spring REST Controller", "Exposes the publication and query of the subscription plan catalog.")
-    Component(subscriptionsController, "SubscriptionsController", "Spring REST Controller", "Exposes the request, query, renewal and cancellation of a subscription.")
+    Component(subscriptionsController, "SubscriptionsController", "Spring REST Controller", "Exposes the subscription query, the Stripe Checkout start (POST /subscriptions/checkout-sessions), its confirmation (POST /subscriptions/checkout-sessions/{sessionId}/confirmation), the renewal changes and the payment history.")
     Component(paymentsController, "PaymentsController", "Spring REST Controller", "Exposes the payment registration and the payment history query.")
-    Component(webhookController, "PaymentGatewayWebhookController", "Spring REST Controller", "Receives the payment confirmation or rejection sent by the gateway.")
 
-    Component(commandHandlers, "Command Handlers", "Application Layer", "Orchestrates plan publication, subscription request, payment registration, renewal and cancellation.")
+    Component(commandHandlers, "Command Handlers", "Application Layer", "Orchestrates plan publication, the Stripe Checkout start and confirmation, renewal and cancellation.")
     Component(queryHandlers, "Query Handlers", "Application Layer", "Resolves the plan catalog, subscription status and payment history read models.")
     Component(eventHandlers, "Event Handlers", "Application Layer", "Activates the subscription on payment confirmation and publishes integration events.")
     Component(expirationScheduler, "Subscription Expiration Scheduler", "Hosted Service", "Detects subscriptions whose end date has been reached and emits the expiration event.")
@@ -25,12 +24,12 @@ Container_Boundary(restApi, "REST API") {
     Component(subscriptionsFacade, "SubscriptionsFacade", "Application Layer", "Anti-Corruption Layer that exposes the subscription status and the monitored unit limit to other Bounded Contexts.")
 
     Component(repositories, "Repository Implementations", "Spring Data JPA", "Implements domain repository abstractions.")
-    Component(gatewayAdapter, "PaymentGatewayAdapter", "Infrastructure Layer", "Sends the payment order to the external gateway and retrieves the transaction reference.")
+    Component(gatewayAdapter, "StripePaymentGateway", "Infrastructure Layer, stripe-java", "Implements the PaymentGateway contract: creates the Stripe Checkout session and retrieves its payment status, reference and card (STRIPE_SECRET_KEY).")
 }
 
 ContainerDb(database, "Database", "MySQL", "Stores subscription plans, subscriptions and payments.")
 
-System_Ext(paymentGateway, "Payment Gateway", "Processes subscription payments and confirms or rejects the transaction.")
+System_Ext(paymentGateway, "Stripe", "Hosts the Checkout page, processes the card payment and keeps the session status.")
 System_Ext(resourceAssetManagement, "Resource and Asset Management", "Consumes the activation event to enable device registration up to the plan limit.")
 System_Ext(operationalContexts, "Operational Bounded Contexts", "Consume the expiration event to restrict access to read-only mode.")
 
@@ -40,7 +39,6 @@ Rel(subscriptionsController, commandHandlers, "Invokes")
 Rel(subscriptionsController, queryHandlers, "Invokes")
 Rel(paymentsController, commandHandlers, "Invokes")
 Rel(paymentsController, queryHandlers, "Invokes")
-Rel(webhookController, eventHandlers, "Delegates")
 
 Rel(commandHandlers, subscriptionsDomain, "Executes domain operations")
 Rel(queryHandlers, subscriptionsDomain, "Queries domain data")
@@ -48,12 +46,11 @@ Rel(eventHandlers, subscriptionsDomain, "Activates and updates aggregates")
 Rel(expirationScheduler, subscriptionsDomain, "Expires due subscriptions")
 Rel(subscriptionsFacade, subscriptionsDomain, "Queries status and unit limit")
 
-Rel(commandHandlers, gatewayAdapter, "Sends payment order through")
+Rel(commandHandlers, gatewayAdapter, "Starts and confirms checkout sessions through")
 Rel(subscriptionsDomain, repositories, "Uses repository abstractions")
 Rel(repositories, database, "Reads and writes", "Spring Data JPA")
 
-Rel(gatewayAdapter, paymentGateway, "Sends the payment order", "HTTPS/JSON")
-Rel(paymentGateway, webhookController, "Confirms or rejects the payment", "HTTPS/JSON")
+Rel(gatewayAdapter, paymentGateway, "Creates and retrieves Checkout sessions", "HTTPS/JSON")
 Rel(eventHandlers, resourceAssetManagement, "Publishes SubscriptionActivatedEvent", "Integration Event")
 Rel(expirationScheduler, operationalContexts, "Publishes SubscriptionExpiredEvent", "Integration Event")
 

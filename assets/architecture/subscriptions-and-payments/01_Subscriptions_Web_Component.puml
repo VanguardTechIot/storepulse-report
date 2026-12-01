@@ -11,13 +11,18 @@ skinparam defaultFontName Arial
 title StorePulse - Web Application Component View - Subscriptions and Payments
 
 Container_Boundary(webApplication, "Web Application") {
-    Component(subscriptionsUI, "Subscriptions UI", "Angular", "Displays the plan catalog, the subscription form, the payment form and the subscription status.")
+    Component(subscriptionsUI, "Subscriptions UI", "Angular", "Displays the plan catalog, the subscription form and the subscription status, and redirects to Stripe Checkout to pay.")
+    Component(checkoutComplete, "Checkout Complete View", "Angular Component", "Receives the session_id when Stripe returns to the application and confirms the payment.")
     Component(subscriptionsService, "Subscriptions Service", "Angular Service", "Consumes the plan, subscription and payment REST endpoints.")
 }
 
 Container(restApi, "REST API", "Java, Spring Boot", "Monolithic API that centralizes StorePulse business logic.")
+System_Ext(stripe, "Stripe Checkout", "Hosted payment page where the administrator enters the card.")
 
 Rel(subscriptionsUI, subscriptionsService, "Uses")
+Rel(checkoutComplete, subscriptionsService, "Confirms the checkout session")
+Rel(subscriptionsUI, stripe, "Redirects to the checkout URL", "HTTPS")
+Rel(stripe, checkoutComplete, "Returns with session_id", "HTTPS")
 Rel(subscriptionsService, restApi, "Consumes plan, subscription and payment services", "HTTPS/JSON")
 
 @enduml

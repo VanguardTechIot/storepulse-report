@@ -15,24 +15,24 @@ Container_Boundary(edgeApi, "Edge API - Python Flask") {
 
     Component(telemetryService, "TelemetryApplicationService", "Python", "Authenticates the node, validates and stores the telemetry, requests its evaluation and sends it to the REST API.")
 
-    Component(iamFacade, "IamContextFacade", "Python", "Validates the identifier and API key of the node.")
+    Component(iamFacade, "IamContextFacade", "Python", "Validates the node: its own API key, or the gallery node key with a serial number of the gallery catalog.")
 
     Component(safetyFacade, "SafetyContextFacade", "Python", "Evaluates each measurement against the local safety rules.")
 
     Component(telemetryRepository, "TelemetryRepository", "Python, Peewee", "Stores the telemetry locally until its synchronization is confirmed.")
 
-    Component(backendClient, "BackendTelemetryClient", "Python, HTTP", "Sends the telemetry to the REST API with its original date.")
+    Component(backendClient, "BackendTelemetryClient", "Python, HTTP", "Sends the telemetry to the REST API with its original date and the X-Edge-Key header.")
 
-    Component(scheduler, "SynchronizationScheduler", "Python Thread", "Retries the pending telemetry and refreshes the safety rules periodically.")
+    Component(scheduler, "SynchronizationScheduler", "Python Thread", "Every 30 s synchronizes the gallery catalog, retries the pending telemetry and refreshes the safety rules.")
 }
 
 Container(embeddedApplication, "Embedded Application", "C++, ESP32", "Reads the sensors and sends telemetry.")
 
 ContainerDb(edgeDatabase, "Edge Local Database", "SQLite", "Stores telemetry pending synchronization.")
 
-Container(restApi, "REST API", "Java, Spring Boot", "Registers the synchronized telemetry.")
+Container(restApi, "REST API", "Java, Spring Boot", "Registers the synchronized telemetry of the devices of the gallery.")
 
-Rel(embeddedApplication, telemetryEndpoint, "Sends telemetry with its API key", "HTTP/JSON")
+Rel(embeddedApplication, telemetryEndpoint, "Sends telemetry with its DEVICE_ID and the node key", "HTTP/JSON")
 
 Rel(telemetryEndpoint, telemetryService, "Invokes")
 
