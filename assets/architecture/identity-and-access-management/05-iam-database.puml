@@ -40,6 +40,16 @@ entity "unauthorized_access_attempts" as attempts {
     attempted_at : DATETIME
 }
 
+entity "edge_gateways" as edgeGateways {
+    * id : BIGINT <<PK>>
+    --
+    name : VARCHAR(255)
+    gallery_id : BIGINT
+    api_key_hash : VARCHAR(64) <<UK>>
+    created_at : DATETIME
+    updated_at : DATETIME
+}
+
 users ||--o{ recoveryCodes : requests
 users |o--o{ attempts : attempts
 

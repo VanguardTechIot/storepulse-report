@@ -16,14 +16,38 @@ Container_Boundary(mobileApp, "Mobile Application - Flutter") {
     Component(dashboardViewModel, "DashboardViewModel", "Cubit", "Loads the dashboard summary.")
 
     Component(dashboardService, "DashboardService", "Dart HTTP Client", "Requests the dashboard summary with the session token.")
+
+    Component(alertsPage, "AlertsPage / AlertDetailPage", "Flutter Widgets", "List the gallery alerts for the administrator or the store alerts for the tenant, filtered by open or resolved, and show the detail of an alert.")
+
+    Component(alertsViewModel, "AlertsViewModel", "Cubit", "Loads the alerts and keeps the selected filter.")
+
+    Component(safetyRepository, "SafetyRepositoryImpl", "Repository", "Joins each alert with the name of its store or common area.")
+
+    Component(safetyService, "SafetyService", "Dart HTTP Client", "Requests the alerts, the monitored resources and their names.")
+
+    Component(notificationsPage, "NotificationsPage", "Flutter Widget", "Shows the tenant notifications created by the alerts and marks them as read.")
+
+    Component(notificationsService, "NotificationsService", "Dart HTTP Client", "Requests the tenant notifications.")
 }
 
-Container(restApi, "REST API", "Java, Spring Boot", "Builds the dashboard summary from the alert counts of Safety and Emergencies.")
+Container(restApi, "REST API", "Java, Spring Boot", "Provides the alerts, the dashboard summary and the tenant notifications.")
 
 Rel(dashboardPage, dashboardViewModel, "Observes state from")
 
 Rel(dashboardViewModel, dashboardService, "Uses")
 
 Rel(dashboardService, restApi, "Requests /dashboard/summary", "HTTPS/JSON")
+
+Rel(alertsPage, alertsViewModel, "Observes state from")
+
+Rel(alertsViewModel, safetyRepository, "Uses")
+
+Rel(safetyRepository, safetyService, "Uses")
+
+Rel(safetyService, restApi, "Requests /alerts, /monitored-resources and /resources", "HTTPS/JSON")
+
+Rel(notificationsPage, notificationsService, "Uses")
+
+Rel(notificationsService, restApi, "Requests /tenant-notifications", "HTTPS/JSON")
 
 @enduml

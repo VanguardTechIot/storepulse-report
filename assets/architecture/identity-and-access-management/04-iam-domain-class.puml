@@ -80,6 +80,22 @@ package "Access Control" {
     }
 }
 
+package "Edge Gateway" {
+
+    class EdgeGateway <<Aggregate Root>> {
+        - id: Long
+        - name: String
+        - galleryId: Long
+        - apiKeyHash: String
+        + EdgeGateway(name: String, galleryId: Long, apiKey: EdgeApiKey)
+    }
+
+    class EdgeApiKey <<Value Object>> {
+        - value: String
+        + hash(): String
+    }
+}
+
 package "Repositories" {
 
     interface IUserAccountRepository {
@@ -92,6 +108,11 @@ package "Repositories" {
         + save(recovery: PasswordRecovery): void
         + findActiveByUserId(id: UserId): PasswordRecovery
         + findByCode(code: PasswordResetCode): PasswordRecovery
+    }
+
+    interface IEdgeGatewayRepository {
+        + save(edgeGateway: EdgeGateway): EdgeGateway
+        + findByApiKeyHash(apiKeyHash: String): EdgeGateway
     }
 
     interface IUnauthorizedAccessAttemptRepository {
@@ -150,7 +171,10 @@ PasswordRecovery --> PasswordResetCode
 UnauthorizedAccessAttempt --> UserId
 UnauthorizedAccessAttempt --> Role
 
+EdgeGateway --> EdgeApiKey : stores its SHA-256 hash
+
 IUserAccountRepository ..> UserAccount
+IEdgeGatewayRepository ..> EdgeGateway
 IPasswordRecoveryRepository ..> PasswordRecovery
 IUnauthorizedAccessAttemptRepository ..> UnauthorizedAccessAttempt
 

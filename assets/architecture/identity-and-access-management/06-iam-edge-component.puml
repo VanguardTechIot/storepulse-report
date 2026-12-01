@@ -11,9 +11,15 @@ title StorePulse - Identity and Access Management - Edge Components
 
 Container_Boundary(edgeApi, "Edge API - Python Flask") {
 
-    Component(iamEndpoints, "IAM REST Services", "Flask Blueprint", "Authenticates nodes at POST /api/v1/iam/authentications and registers, lists, rotates the API key of and revokes devices at /api/v1/iam/devices.")
+    Component(iamEndpoints, "IAM REST Services", "Flask Blueprint", "Authenticates nodes at POST /api/v1/iam/authentications (200 registered, 403 pending, 401 wrong key) and registers, lists, rotates the API key of and revokes devices at /api/v1/iam/devices.")
 
     Component(deviceService, "DeviceApplicationService", "Python", "Coordinates device authentication, registration, API key rotation and revocation. Only the gallery administrator manages devices.")
+
+    Component(galleryDeviceService, "GalleryDeviceApplicationService", "Python", "Accepts the nodes that present the common gallery node key (EDGE_NODE_KEY) and a serial number registered in the gallery; keeps the unknown ones as detected nodes and reports them to the REST API.")
+
+    Component(galleryRepositories, "GalleryDeviceRepository and DetectedNodeRepository", "Python, Peewee", "Store the gallery catalog downloaded from the REST API and the nodes waiting for the administrator.")
+
+    Component(galleryClient, "BackendGalleryDeviceClient", "Python, requests", "Reads GET /iot-devices/edge-catalog and sends POST /detected-iot-devices with the X-Edge-Key header (BACKEND_EDGE_KEY).")
 
     Component(userAuthService, "UserAuthenticationService", "Python", "Recognises the access token of the user who manages the devices.")
 
@@ -32,11 +38,11 @@ Container(webApplication, "Web Application", "Angular", "Used by the gallery adm
 
 Container(monitoringModule, "Edge Monitoring Module", "Python", "Receives the telemetry of the nodes.")
 
-ContainerDb(edgeDatabase, "Edge Local Database", "SQLite", "Stores the registered devices.")
+ContainerDb(edgeDatabase, "Edge Local Database", "SQLite", "Stores the registered devices, the gallery catalog and the detected nodes.")
 
-Container(restApi, "REST API", "Java, Spring Boot", "Issues the access tokens of the users.")
+Container(restApi, "REST API", "Java, Spring Boot", "Issues the access tokens of the users, serves the gallery catalog and records the detected nodes.")
 
-Rel(embeddedApplication, iamEndpoints, "Authenticates with its API key", "HTTP/JSON")
+Rel(embeddedApplication, iamEndpoints, "Authenticates with its DEVICE_ID, the node key and its device_type", "HTTP/JSON")
 
 Rel(webApplication, iamEndpoints, "Manages devices with an access token", "HTTP/JSON")
 
@@ -55,6 +61,16 @@ Rel(monitoringModule, iamFacade, "Authenticates nodes with")
 Rel(iamFacade, deviceService, "Invokes")
 
 Rel(deviceRepository, edgeDatabase, "Reads and writes", "SQLite")
+
+Rel(iamEndpoints, galleryDeviceService, "Invokes for the gallery node key")
+
+Rel(galleryDeviceService, galleryRepositories, "Loads and saves the catalog and the detected nodes")
+
+Rel(galleryDeviceService, galleryClient, "Synchronizes every 30 s and reports detections")
+
+Rel(galleryRepositories, edgeDatabase, "Reads and writes", "SQLite")
+
+Rel(galleryClient, restApi, "Reads the catalog and reports detected nodes", "HTTPS, X-Edge-Key")
 
 Rel(tokenVerifier, restApi, "Trusts the access tokens issued by", "Shared signing key")
 

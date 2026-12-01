@@ -1,8 +1,8 @@
 ## 4.2.10. Bounded Context: Safety and Emergencies
 
-El **Bounded Context de Safety and Emergencies** se encarga de evaluar cada medición recibida por StorePulse contra las reglas de seguridad, determinar el estado de cada dispositivo y administrar las alertas que se generan cuando una regla se cumple. Ante una intrusión fuera del horario de atención, una concentración de humo o una condición anormal de temperatura, humedad o consumo, crea la alerta correspondiente, avisa al Tenant del local afectado y permite que el Gallery Administrator confirme su atención y registre su resolución.
+El **Bounded Context de Safety and Emergencies** se encarga de evaluar cada medición recibida por StorePulse contra las reglas de seguridad, determinar el estado de cada dispositivo y administrar las alertas que se generan cuando una regla se cumple. Ante una intrusión fuera del horario de atención, una concentración de humo o una condición anormal de temperatura, humedad o consumo, crea la alerta correspondiente, avisa al Tenant del local afectado, envía por correo las alertas de emergencia al Gallery Administrator y permite que el Gallery Administrator confirme su atención y registre su resolución.
 
-Este contexto recibe las mediciones desde **Service Execution and Monitoring**, consulta en **Resource and Asset Management** y **Property Management** el recurso y el local donde está instalado cada dispositivo, y entrega las notificaciones a través de **Property Communication**. Las reglas estándar también se aplican en la Edge API, de modo que los nodos reciben su respuesta aun cuando no hay conexión con la REST API.
+Este contexto recibe las mediciones desde **Service Execution and Monitoring**, consulta en **Resource and Asset Management** y **Property Management** el recurso y el local donde está instalado cada dispositivo, entrega las notificaciones a través de **Property Communication** y obtiene en **Identity and Access Management** el correo del administrador. Las reglas estándar también se aplican en la Edge API, de modo que los nodos reciben su respuesta aun cuando no hay conexión con la REST API.
 
 ### 4.2.10.1. Domain Layer
 
@@ -100,6 +100,8 @@ La **Interface Layer** proporciona los puntos de entrada del contexto. Las consu
 | `SafetyContextFacade` | Spring Boot | Evaluar mediciones para Service Execution and Monitoring y entregar a Dashboard and Analytics el conteo de alertas por estado y por tipo de sensor. |
 | Dashboard UI | Angular | Mostrar las alertas abiertas de la galería y permitir al Gallery Administrator atenderlas y resolverlas. |
 | Dashboard UI | Flutter / Dart | Mostrar el resumen de alertas por estado y por tipo de sensor. |
+| Alerts UI | Flutter / Dart | Listar las alertas de la galería (Gallery Administrator) o del local (Tenant), filtradas en abiertas o resueltas, y mostrar el detalle de cada alerta con su local, fecha y hora. |
+| Notifications UI | Flutter / Dart | Mostrar al Tenant las notificaciones generadas por las alertas de su local y marcarlas como leídas. |
 
 | Método | Endpoint | Propósito |
 |---|---|---|
@@ -108,7 +110,7 @@ La **Interface Layer** proporciona los puntos de entrada del contexto. Las consu
 | `PATCH` | `/api/v1/alerts/{alertId}/acknowledge` | Confirmar la atención de una alerta activa. Responde `409 Conflict` si la alerta no está activa. |
 | `PATCH` | `/api/v1/alerts/{alertId}/resolve` | Resolver una alerta en atención con una nota. Responde `409 Conflict` si la alerta no está en atención. |
 | `GET` | `/api/v1/device-states` | Consultar el estado de un dispositivo con `deviceId`. |
-| `GET` | `/api/v1/safety-rules` | Consultar las reglas de seguridad. |
+| `GET` | `/api/v1/safety-rules` | Consultar las reglas de seguridad. Acepta el token del usuario o la cabecera `X-Edge-Key` de la Edge API. |
 | `GET` | `/api/v1/safety-rules/{safetyRuleId}` | Consultar una regla de seguridad. |
 
 ### 4.2.10.3. Application Layer
@@ -125,7 +127,7 @@ La **Application Layer** coordina la evaluación de mediciones, el ciclo de vida
 | `ApplicationReadyEventHandler` | Registrar las reglas estándar cuando la plataforma inicia. |
 | `SafetyContextFacadeImpl` | Atender las evaluaciones solicitadas por Service Execution and Monitoring y los conteos de alertas solicitados por Dashboard and Analytics. |
 | `ExternalAssetsService` | Obtener los dispositivos visibles para el usuario a partir de Property Communication y Resource and Asset Management. |
-| `ExternalAlertNotificationService` | Ubicar el local de un dispositivo en Resource and Asset Management y Property Management, y notificar al Tenant de ese local a través de Property Communication. |
+| `ExternalAlertNotificationService` | Ubicar el local de un dispositivo en Resource and Asset Management y Property Management, notificar al Tenant de ese local a través de Property Communication y, si la alerta es de emergencia, enviar un correo al Gallery Administrator con `EmailSender`, obteniendo su dirección mediante `IamContextFacade.fetchEmailByUserId`. |
 
 El flujo de evaluación de una medición es:
 
@@ -135,7 +137,8 @@ Service Execution and Monitoring
 AlertCommandServiceImpl
    ├─ SafetyRuleRepository: reglas del tipo de sensor
    ├─ ¿Se cumple la regla y no hay una alerta abierta del mismo sensor?
-   │     ├─ Sí: crear la alerta y notificar al Tenant del local
+   │     ├─ Sí: crear la alerta, notificar al Tenant del local
+   │     │       y, si es de emergencia, enviar un correo al administrador
    │     └─ No: no se crea una alerta nueva
    └─ DeviceStateRepository: actualizar el estado del dispositivo
    ↓
@@ -143,6 +146,8 @@ Estado del dispositivo, respuesta y si se generó la alerta
 ```
 
 Las notificaciones de intrusión, humo y temperatura se envían como alertas de emergencia, y las de humedad y consumo como incidentes. Cada una indica el local o el área común, la fecha y la hora en que se detectó la condición.
+
+Las alertas de emergencia también se envían por correo al Gallery Administrator de la galería, aunque el local no tenga un inquilino asignado; en ese caso el correo lo indica con el texto "El local no tiene un inquilino asignado.". El correo se encola en la colección `mail` de Firestore mediante `FirebaseEmailSender` y lo entrega la extensión Trigger Email de Firebase. Si el envío falla, la alerta se registra igual y el fallo queda en el log.
 
 ### 4.2.10.4. Infrastructure Layer
 
@@ -154,11 +159,12 @@ La **Infrastructure Layer** proporciona la persistencia del contexto y la evalua
 | `AlertRepository` | Spring Data JPA | Persistir las alertas y su ciclo de vida. |
 | `DeviceStateRepository` | Spring Data JPA | Persistir el estado de cada dispositivo. |
 | MySQL | MySQL | Almacenar reglas, alertas y estados de dispositivos. |
+| `FirebaseEmailSender` | Firebase Admin SDK, Firestore | Encolar en la colección `mail` el correo de las alertas de emergencia para la extensión Trigger Email. |
 | Safety rules endpoint | Python, Flask | Consultar en `GET /api/v1/safety/rules` las reglas que la Edge API aplica localmente. |
 | `SafetyEvaluationApplicationService` | Python | Evaluar cada medición recibida por la Edge API con las reglas locales y el horario de atención. |
 | `SafetyRuleApplicationService` | Python | Actualizar las reglas locales desde la REST API y utilizar las reglas estándar cuando no hay conexión. |
 | `SafetyRuleRepository` (Edge) | Python, Peewee, SQLite | Guardar la copia local de las reglas de seguridad. |
-| `BackendSafetyRuleClient` | Python, HTTP | Obtener las reglas de seguridad desde la REST API. |
+| `BackendSafetyRuleClient` | Python, HTTP | Obtener las reglas de seguridad desde la REST API con la cabecera `X-Edge-Key`, en cada sincronización de 30 segundos. |
 
 La Edge API evalúa cada medición en cuanto la recibe y devuelve al nodo el estado y la respuesta correspondientes, de modo que el nodo puede activar su alarma de inmediato. La REST API vuelve a evaluar la medición al sincronizarse y registra la alerta oficial, que es la que se notifica y se atiende desde la plataforma.
 
@@ -174,21 +180,21 @@ La aplicación web muestra en el dashboard las alertas abiertas de la galería y
 
 #### Mobile Application
 
-La aplicación móvil muestra el resumen de alertas por estado y por tipo de sensor que entrega Dashboard and Analytics a partir de este contexto.
+La aplicación móvil muestra el resumen de alertas por estado y por tipo de sensor que entrega Dashboard and Analytics a partir de este contexto. Además, lista las alertas (de toda la galería para el Gallery Administrator y del local para el Tenant), muestra su detalle y presenta al Tenant las notificaciones de su local. La atención y la resolución de las alertas se realizan desde la aplicación web.
 
-![StorePulse - Safety and Emergencies - Mobile Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/02-safety-mobile-component.puml&fmt=svg&v=1)
+![StorePulse - Safety and Emergencies - Mobile Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/02-safety-mobile-component.puml&fmt=svg&v=2)
 
 #### REST API
 
-La REST API concentra los controladores, los servicios de comandos y consultas, el dominio, los repositorios y los servicios que se comunican con otros Bounded Contexts.
+La REST API concentra los controladores, los servicios de comandos y consultas, el dominio, los repositorios y los servicios que se comunican con otros Bounded Contexts, incluido el envío por correo de las alertas de emergencia.
 
-![StorePulse - Safety and Emergencies - REST API Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/03-safety-rest-api-component.puml&fmt=svg&v=1)
+![StorePulse - Safety and Emergencies - REST API Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/03-safety-rest-api-component.puml&fmt=svg&v=2)
 
 #### Edge API
 
 La Edge API mantiene una copia local de las reglas de seguridad y evalúa cada medición para responder al nodo sin depender de la conexión.
 
-![StorePulse - Safety and Emergencies - Edge Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/04-safety-edge-component.puml&fmt=svg&v=1)
+![StorePulse - Safety and Emergencies - Edge Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/safety-and-emergencies/04-safety-edge-component.puml&fmt=svg&v=2)
 
 #### Embedded Application
 
