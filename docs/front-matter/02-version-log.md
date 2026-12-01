@@ -438,6 +438,7 @@
     <td>09/10/26</td>
     <td>Renzo Araujo</td>
     <td>Se completaron el registro de versiones de TB1, la configuración de hosting y de versiones (6.1.2 y 6.1.4), la tabla de commits del Sprint 1 y la referencia de Balestrieri et al. (2018).</td>
+
   </tr>
   <tr>
     <td>2.58</td>
@@ -542,9 +543,15 @@
     <td>Se corrigió la configuración de exportación a PDF (inclusión de 34-safety-and-emergencies.md en config/build.yaml, escape de polaridad en 39-iot-device-design.md y recodificación a PNG válido de miguel-esquirva.png) para el release 3.1.1.</td>
   </tr>
   <tr>
-    <td>3.2</td>
+    <td>3.2.0</td>
     <td>27/11/26</td>
     <td>Joaquín Carranza</td>
     <td>Se corrigió la exportación a PDF (niveles de título, pies de figura, anchos de tabla, fotos de integrantes, páginas horizontales y SVG locales de los diagramas PlantUML), se agregaron los títulos de Student Outcome y del Capítulo V, se dividieron en partes los flujos WF-01, UF-01 y UF-05, se agregaron los diagramas de componentes, clases y base de datos del Edge API y de la Embedded Application en IAM, Service Execution and Monitoring, Dashboard and Analytics y Safety and Emergencies, se alineó Resource and Asset Management con el Edge implementado y se reemplazaron las referencias numeradas a figuras del Capítulo VI.</td>
+  </tr>
+  <tr>
+    <td>4.0.0</td>
+    <td>30/11/26</td>
+    <td>Joaquín Carranza</td>
+    <td>Se actualizaron al Sprint 3 los Bounded Contexts del Capítulo IV (Edge Gateway con su propia clave, nodos detectados y su registro, telemetría restringida a la galería del Edge, pago con Stripe Checkout y correo de alertas de emergencia al administrador), la sección 6.1 (entornos, versiones, guías de estilo y despliegue), se agregó el Sprint 3 (6.2.3) con su planificación, backlog, evidencias de desarrollo, pruebas, ejecución, despliegue y colaboración, se completaron las entrevistas de validación (6.3) con tres por segmento, se actualizaron las conclusiones y recomendaciones, el Student Outcome con el bloque TB2 de cada integrante y la fecha de la portada, y se agregaron los videos de exposición AV1 y AV2 en el Anexo A.</td>
   </tr>
 </table>
