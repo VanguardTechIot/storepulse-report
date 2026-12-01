@@ -15,13 +15,13 @@ Container_Boundary(edgeApi, "Edge API - Python Flask") {
 
     Component(evaluationService, "SafetyEvaluationApplicationService", "Python", "Applies the local rules and the business hours to a measurement.")
 
-    Component(ruleService, "SafetyRuleApplicationService", "Python", "Refreshes the local rules from the REST API and keeps the standard rules when there is no connection.")
+    Component(ruleService, "SafetyRuleApplicationService", "Python", "Refreshes the local rules from the REST API every 30 seconds and keeps the standard rules when there is no connection.")
 
     Component(rulesEndpoint, "Safety Rules Endpoint", "Flask Blueprint", "Lists the rules applied locally at GET /api/v1/safety/rules.")
 
     Component(ruleRepository, "SafetyRuleRepository", "Python, Peewee", "Stores the local copy of the safety rules.")
 
-    Component(backendClient, "BackendSafetyRuleClient", "Python, HTTP", "Requests the safety rules from the REST API.")
+    Component(backendClient, "BackendSafetyRuleClient", "Python, HTTP", "Requests the safety rules from the REST API with the X-Edge-Key header.")
 }
 
 Container(monitoringModule, "Edge Monitoring Module", "Python", "Receives the telemetry of the nodes.")
@@ -44,6 +44,6 @@ Rel(ruleService, ruleRepository, "Stores rules in")
 
 Rel(ruleRepository, edgeDatabase, "Reads and writes", "SQLite")
 
-Rel(backendClient, restApi, "Requests /safety-rules", "HTTPS/JSON")
+Rel(backendClient, restApi, "Requests /safety-rules with X-Edge-Key", "HTTPS/JSON")
 
 @enduml
