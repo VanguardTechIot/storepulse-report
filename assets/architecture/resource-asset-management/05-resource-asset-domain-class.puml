@@ -116,6 +116,36 @@ package "IoT Device Management" {
     }
 }
 
+package "Detected Nodes" {
+
+    class DetectedIoTDevice <<Aggregate Root>> {
+        - id: Long
+        - serialNumber: String
+        - type: IoTDeviceType
+        - galleryId: Long
+        - status: DetectionStatus
+        - lastDetectedAt: Instant
+        + isPending(): boolean
+        + detectAgain(type: IoTDeviceType, galleryId: Long, detectedAt: Instant): void
+        + markRegistered(type: IoTDeviceType): IoTDeviceType
+        + reject(): void
+    }
+
+    enum DetectionStatus {
+        PENDING
+        REGISTERED
+        REJECTED
+    }
+
+    enum IoTDeviceType {
+        INTRUSION_NODE
+        CAMERA_NODE
+        SMOKE_NODE
+        CONSUMPTION_NODE
+        COMMON_AREA_NODE
+    }
+}
+
 package "Repositories" {
 
     interface IResourceRepository {
@@ -128,6 +158,12 @@ package "Repositories" {
         + save(asset: Asset): void
         + findById(id: AssetId): Asset
         + findByResource(id: ResourceId): List<Asset>
+    }
+
+    interface IDetectedIoTDeviceRepository {
+        + save(detection: DetectedIoTDevice): DetectedIoTDevice
+        + findBySerialNumber(serialNumber: String): DetectedIoTDevice
+        + findByGalleryIdAndStatus(galleryId: Long, status: DetectionStatus): List<DetectedIoTDevice>
     }
 
     interface IIoTDeviceRepository {
@@ -183,10 +219,15 @@ Meter --> MeterType
 IResourceRepository ..> Resource
 IAssetRepository ..> Asset
 IIoTDeviceRepository ..> IoTDevice
+IDetectedIoTDeviceRepository ..> DetectedIoTDevice
+
+DetectedIoTDevice --> DetectionStatus
+DetectedIoTDevice --> IoTDeviceType
+DetectedIoTDevice ..> IoTDevice : registered as
 
 Resource ..> ResourceRegisteredEvent : raises
 Asset ..> AssetRegisteredEvent : raises
 Asset ..> AssetAssignedToResourceEvent : raises
 IoTDevice ..> IoTDeviceRegisteredEvent : raises
 
-@enduml
+@enduml

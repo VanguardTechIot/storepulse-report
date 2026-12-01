@@ -15,26 +15,36 @@ Container_Boundary(restApi, "REST API - Spring Boot") {
 
     Component(assetController, "AssetController", "Spring REST Controller", "Exposes endpoints for asset management.")
 
-    Component(iotDeviceController, "IoTDeviceController", "Spring REST Controller", "Exposes endpoints for IoT device management.")
+    Component(iotDeviceController, "IoTDevicesController", "Spring REST Controller", "Exposes endpoints for IoT device management, the device removal and the edge catalog (GET /iot-devices/edge-catalog).")
+
+    Component(detectedController, "DetectedIoTDevicesController", "Spring REST Controller", "Records the nodes reported by the edge gateway and lets the administrator list, register and reject them.")
 
     Component(commandHandlers, "Command Handlers", "Application Layer", "Coordinates resource, asset and IoT device use cases.")
 
     Component(queryHandlers, "Query Handlers", "Application Layer", "Processes queries for resources, assets and devices.")
 
-    Component(domainModel, "Resource & Asset Domain", "Domain Layer", "Contains aggregates, entities, value objects and domain rules.")
+    Component(domainModel, "Resource & Asset Domain", "Domain Layer", "Contains Resource, Asset, IoTDevice, DetectedIoTDevice and domain rules.")
 
     Component(repositoryImplementations, "Repository Implementations", "Infrastructure Layer", "Implements domain repository abstractions using Spring Data JPA.")
 }
 
-ContainerDb(database, "Database", "MySQL", "Stores resources, assets and IoT device information.")
+ContainerDb(database, "Database", "MySQL", "Stores resources, assets, IoT devices and detected IoT devices.")
 
-Container(edgeApi, "Edge API", "Python, Flask", "Processes local IoT information.")
+Container(edgeApi, "Edge API", "Python, Flask", "Edge gateway of the gallery, authenticated with X-Edge-Key.")
+
+Container(webApp, "Web Application", "Angular", "Used by the gallery administrator.")
 
 Rel(resourceController, commandHandlers, "Invokes")
 
 Rel(assetController, commandHandlers, "Invokes")
 
 Rel(iotDeviceController, commandHandlers, "Invokes")
+
+Rel(detectedController, commandHandlers, "Invokes")
+
+Rel(detectedController, queryHandlers, "Invokes")
+
+Rel(iotDeviceController, queryHandlers, "Invokes")
 
 Rel(commandHandlers, domainModel, "Executes domain operations")
 
@@ -44,6 +54,10 @@ Rel(domainModel, repositoryImplementations, "Uses repository abstractions")
 
 Rel(repositoryImplementations, database, "Reads and writes", "Spring Data JPA")
 
-Rel(iotDeviceController, edgeApi, "Sends device configuration", "HTTPS/JSON")
+Rel(edgeApi, iotDeviceController, "Reads the gallery catalog", "HTTPS, X-Edge-Key")
 
-@enduml
+Rel(edgeApi, detectedController, "Reports detected nodes", "HTTPS, X-Edge-Key")
+
+Rel(webApp, detectedController, "Registers or rejects pending nodes", "HTTPS, JWT")
+
+@enduml
