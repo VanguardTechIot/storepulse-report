@@ -5,7 +5,8 @@
 --   3. document: replaces the manual index with the automatic outline, normalizes heading levels
 --                from their numbering and adds page breaks before level 1 headings.
 --   4. split:    turns images that share lines with text into numbered figures.
---   5. media:    fixes figures (captions, size, landscape pages, local PlantUML SVG) and table column widths.
+--   5. media:    fixes figures (captions, size, landscape pages, local PlantUML SVG), table column widths
+--                and break points inside long inline code and long words of table cells.
 --   6. landscape: puts top-level paragraphs that hold only one wide image on a landscape page.
 
 local stringify = pandoc.utils.stringify
@@ -495,9 +496,65 @@ local function keeps_auto_width(tbl)
   return true
 end
 
+-- Long code tokens (paths, hashes, class names) have no break points, so they overflow narrow
+-- columns. Adds zero-width spaces after separators, between camel-case words and every few characters.
+local ZWSP = utf8.char(0x200B)
+local MAX_UNBROKEN = 10
+
+local function add_breaks(text)
+  local out, run, prev = {}, 0, nil
+  for _, code in utf8.codes(text) do
+    local ch = utf8.char(code)
+    local is_space = ch:match("%s") ~= nil
+    if not is_space and prev and (run >= MAX_UNBROKEN or (ch:match("%u") and prev:match("%l"))) then
+      table.insert(out, ZWSP)
+      run = 0
+    end
+    table.insert(out, ch)
+    if is_space then
+      run = 0
+    elseif ch:match("[/%._%-,]") then
+      table.insert(out, ZWSP)
+      run = 0
+    else
+      run = run + 1
+    end
+    prev = ch
+  end
+  return table.concat(out)
+end
+
+-- Plain words only count when they look technical (paths, numbers, camel case), not long Spanish words.
+local function has_long_word(text, limit, technical_only)
+  if text:find(ZWSP, 1, true) then return false end
+  for word in text:gmatch("%S+") do
+    if (utf8.len(word) or #word) > limit
+      and (not technical_only or word:match("[%d/_]") or word:match("%l%u")) then
+      return true
+    end
+  end
+  return false
+end
+
+local function break_code(c)
+  if has_long_word(c.text, MAX_UNBROKEN) then c.text = add_breaks(c.text) end
+  return c
+end
+
+local function break_long_words(tbl)
+  return tbl:walk({
+    Code = break_code,
+    Str = function(str)
+      if has_long_word(str.text, 18, true) then str.text = add_breaks(str.text) end
+      return str
+    end,
+  })
+end
+
 local function fix_table(tbl)
+  tbl = break_long_words(tbl)
   local ncols = #tbl.colspecs
-  if ncols < 2 or keeps_auto_width(tbl) then return nil end
+  if ncols < 2 or keeps_auto_width(tbl) then return tbl end
   local small_font = ncols >= SMALL_FONT_FROM_COLUMNS
   local widths, photo_column, long_text = compute_widths(tbl, ncols, small_font)
 
@@ -555,6 +612,8 @@ local media_pass = {
   Inlines = escape_after_markup,
 
   Image = fix_image,
+
+  Code = break_code,
 
   Figure = function(fig)
     local img = figure_image(fig)
