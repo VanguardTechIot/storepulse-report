@@ -901,3 +901,224 @@ La siguiente figura muestra la actividad de `storepulse-report` durante la seman
 
 ![Figura 26. GitHub Pulse del repositorio storepulse-report](../../assets/team/insights/pulse-insights-storepulse-report-av2.png)
 
+## 6.2.3. Sprint 3
+
+### 6.2.3.1. Sprint Planning 3
+
+| Aspecto | Detalle |
+| :--- | :--- |
+| **Sprint** | Sprint 3 |
+| **Período** | 16/11/2026 – 30/11/2026 |
+| **Objetivo del Sprint (Sprint Goal)** | Completar el recorrido IoT de extremo a extremo de **StorePulse**: construir los cuatro nodos ESP32 de la **Embedded Application** (humo, intrusión, consumo y área común) con PlatformIO y simulaciones Wokwi, conectar cualquier nodo nuevo sin registro manual (clave propia del Edge, clave común de los nodos y registro de los nodos detectados desde la Web Application), cobrar los planes con **Stripe Checkout**, avisar por correo al Gallery Administrator de las alertas de emergencia y llevar las alertas y notificaciones a la **Mobile Application**. |
+| **Historias y Tareas Planificadas** | • **Nodos IoT (Embedded):** `MS-01`, `MS-02`, `MS-04`, `MS-05`, `MS-06`, `TS-18` <br> • **Conexión de nodos nuevos (Edge, REST API y Web):** `US-14`, `TS-11`, `TS-15`, `TS-19`, `TS-26` <br> • **Alertas de emergencia y notificaciones:** `US-21`, `US-59`, `US-23`, `US-24`, `US-26`, `US-27`, `US-34`, `US-49`, `TS-17`, `TS-30`, `TS-33` <br> • **Suscripciones y Pagos:** `US-44`, `TS-27` |
+| **Entregables Esperados** | • REST API `storepulse-platform` (`2.1.0`) desplegada en Railway.<br>• Edge API `storepulse-edge` (`2.0.0`) con la clave del Edge, la clave común de los nodos y el reporte de nodos nuevos.<br>• Web Application `storepulse-web-application` (`3.1.0`) desplegada en Firebase Hosting con los nodos pendientes y el pago con Stripe Checkout.<br>• Mobile Application `storepulse-mobile` (`2.0.1`) distribuida con Firebase App Distribution, con alertas, notificaciones y pago con Stripe Checkout.<br>• Embedded Application `storepulse-embdded-app` (`2.0.1`) con los cuatro nodos ESP32 y sus simulaciones Wokwi.<br>• Suites de pruebas ejecutadas en verde en los repositorios de aplicación y servicio. |
+
+### 6.2.3.2. Aspect Leaders and Collaborators
+
+En el Sprint 3 la matriz **LACX** (**L**: Leader, **A**: Accountable, **C**: Collaborator, **X**: Not involved / Informado) refleja la distribución del equipo, con la Embedded Application como el producto en el que participaron los seis integrantes:
+
+| Aspecto / Contexto | Araujo Ingunza, Renzo José (`RnArauj0`) | Carranza Tesén, Joaquín Enrique (`thepima`) | Cordova Valdivia, Sebastián (`Sevas04`) | Curi Marcelo, Angelo Marcio (`AngeloC12`) | Diaz Gutierrez, Henry Kevin (`HenryDiaz12`) | Esquivel León, Miguel Juan Diego (`juandyoff`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Gestión GitFlow, Releases, Despliegue e Informe | **C** | **L** | **C** | **C** | **C** | **C** |
+| Embedded: nodo de humo (`smoke-node`) | **X** | **C** | **X** | **L** | **X** | **X** |
+| Embedded: nodo de intrusión (`intrusion-node`) y su simulación Wokwi | **X** | **C** | **X** | **X** | **L** | **L** |
+| Embedded: nodo de consumo (`consumption-node`) | **L** | **L** | **X** | **X** | **X** | **X** |
+| Embedded: nodo de área común (`common-area-node`) | **X** | **C** | **L** | **X** | **X** | **X** |
+| Conexión de nodos nuevos: clave del Edge, nodos detectados (REST API, Edge, Web, Embedded) | **C** | **L** | **X** | **C** | **X** | **X** |
+| Edge API: documentación OpenAPI | **L** | **A** | **X** | **X** | **X** | **X** |
+| Suscripciones con Stripe Checkout (REST API, Web, Mobile) | **X** | **A** | **X** | **L** | **X** | **X** |
+| Alertas de emergencia por correo y alertas en Mobile | **X** | **A** | **X** | **L** | **X** | **X** |
+
+### 6.2.3.3. Sprint Backlog 3
+
+La siguiente tabla detalla la descomposición en tareas de las historias abordadas durante el **Sprint 3** en la Embedded Application, la Edge API, la REST API, la Web Application y la Mobile Application:
+
+| Story Id | Story Title | Task Id | Task Title | Task Description | Estimation (Hours) | Assigned To | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| MS-05 | Detección de humo | T3-01 | Implementar el nodo de humo | Reconstruir `smoke-node` sobre Modest IoT Nano Framework con el sensor MQ-2 (calentamiento, conversión a ppm e histéresis de alarma), su paquete de telemetría y el cliente `EdgeApiGatewayClient`, con su simulación Wokwi. | 8 | Curi Marcelo, Angelo Marcio | DONE |
+| MS-04 | Detección de intrusión | T3-02 | Implementar el nodo de intrusión | Implementar `intrusion-node` con el sensor PIR confirmado por lecturas consecutivas, el horario de atención en hora de Lima, el reloj DS3231 con sincronización NTP, la alarma local y el LED RGB de estado. | 8 | Diaz Gutierrez, Henry Kevin | DONE |
+| MS-04 | Detección de intrusión | T3-03 | Simular el nodo de intrusión en Wokwi | Agregar el entorno `intrusion-node-wokwi` con el ESP32, el PIR, el reloj I2C, el buzzer y el LED RGB, y documentar su ejecución. | 6 | Esquivel León, Miguel Juan Diego | DONE |
+| MS-06 | Medición de consumo de servicios | T3-04 | Implementar la medición de agua del nodo de consumo | Implementar `consumption-node` con el sensor YF-S201 (conteo de pulsos y fin de uso por tiempo), su paquete de telemetría, el cliente de la Edge API y su simulación Wokwi. | 8 | Araujo Ingunza, Renzo José | DONE |
+| MS-06 | Medición de consumo de servicios | T3-05 | Implementar la medición eléctrica del nodo de consumo | Leer el contador de energía del PZEM-004T por Modbus-RTU en UART2 y agregar su chip personalizado de Wokwi. | 6 | Carranza Tesén, Joaquín Enrique | DONE |
+| TS-18 | Almacenamiento de evidencia visual | T3-06 | Implementar el nodo de área común | Implementar `common-area-node` en el ESP32-CAM: captura de imagen ante movimiento en la microSD, reporte de movimiento a la Edge API y latido para mantenerse conectado. | 8 | Cordova Valdivia, Sebastián | DONE |
+| MS-01, MS-02 | Identificación y autenticación del dispositivo | T3-07 | Autenticar los nodos con la clave común y su tipo | Usar una sola clave para todos los nodos de la galería (`EDGE_NODE_KEY`) con el `DEVICE_ID` fijo de cada nodo, y enviar el tipo del nodo (`NODE_DEVICE_TYPE`) al autenticarse. | 4 | Carranza Tesén, Joaquín Enrique | DONE |
+| TS-26 | Sincronización de datos pendientes | T3-08 | Autenticar el Edge con su propia clave | Crear el agregado `EdgeGateway` con su clave en hash, el filtro `X-Edge-Key` en la REST API y el registro del Edge al iniciar la plataforma, retirando el JWT de usuario que vencía cada 24 horas. | 6 | Carranza Tesén, Joaquín Enrique | DONE |
+| US-14, TS-11 | Registrar dispositivo IoT | T3-09 | Registrar los nodos detectados por el Edge | Crear `DetectedIoTDevice` y sus endpoints (`/detected-iot-devices`, registro y rechazo), el catálogo del Edge y el retiro de dispositivos; sincronizar el catálogo y reportar los nodos nuevos desde la Edge API. | 10 | Carranza Tesén, Joaquín Enrique | DONE |
+| US-14, TS-11 | Registrar dispositivo IoT | T3-10 | Mostrar los nodos pendientes en la Web Application | Agregar la tarjeta de nodos pendientes, el diálogo de registro en un local y las acciones de rechazo y retiro en la vista de dispositivos. | 6 | Carranza Tesén, Joaquín Enrique | DONE |
+| TS-15, TS-19 | Recepción de eventos y métricas | T3-11 | Restringir la telemetría del Edge a su galería | Aceptar en `POST /telemetry` solo las mediciones de dispositivos de la galería del Edge autenticado. | 3 | Carranza Tesén, Joaquín Enrique | DONE |
+| US-44, TS-27 | Activar suscripción | T3-12 | Cobrar los planes con Stripe Checkout | Implementar `StripePaymentGateway`, la creación y confirmación de la sesión de pago en la REST API, la vista de pago completado en la Web Application y la apertura de Stripe desde la Mobile Application. | 10 | Curi Marcelo, Angelo Marcio | DONE |
+| US-21, US-59, TS-17 | Alertas de intrusión y humo de la galería | T3-13 | Avisar por correo al administrador | Enviar por correo al Gallery Administrator las alertas de emergencia (intrusión, humo y temperatura), indicando cuando el local no tiene un inquilino asignado. | 4 | Curi Marcelo, Angelo Marcio | DONE |
+| US-23, US-24, US-26, US-27, US-34, US-49 | Historial y detalle de incidentes, notificaciones | T3-14 | Mostrar alertas y notificaciones en la Mobile Application | Agregar la lista de alertas (galería o local según el rol), el detalle del incidente y la vista de notificaciones del inquilino. | 8 | Curi Marcelo, Angelo Marcio | DONE |
+| — | Documentación de la Edge API | T3-15 | Documentar la Edge API con OpenAPI | Integrar `flask-openapi` para publicar la documentación de los endpoints de la Edge API. | 3 | Araujo Ingunza, Renzo José | DONE |
+| TS-30, TS-33 | Alertas centralizadas y notificaciones push | T3-16 | Implementar el servicio de notificaciones | Enviar los correos con Resend y las notificaciones push con Firebase Cloud Messaging, registrando el token de cada dispositivo móvil. | 10 | Curi Marcelo, Angelo Marcio | IN PROGRESS |
+| — | Actualización del informe | T3-17 | Actualizar el informe al Sprint 3 | Actualizar los Bounded Contexts del Capítulo IV, la sección 6.1 y registrar el Sprint 3. | 6 | Carranza Tesén, Joaquín Enrique | DONE |
+
+El siguiente tablero, de elaboración propia a partir de la tabla anterior, resume el estado del **Sprint Backlog 3**: 16 de 17 tareas terminadas, que suman 104 de las 114 horas estimadas (91 %), y el servicio de notificaciones en progreso:
+
+![Tablero del Sprint Backlog 3 (elaboración propia a partir del Sprint Backlog 3)](../../assets/sprints/sprint-3/sprint-backlog-3-board.png)
+
+### 6.2.3.4. Development Evidence for Sprint Review
+
+Durante el **Sprint 3** el trabajo bajo GitFlow se distribuyó en siete repositorios de la organización `VanguardTechIot`:
+
+| Repository | URL | Main Branches Used in Sprint 3 |
+| :--- | :--- | :--- |
+| `storepulse-platform` | https://github.com/VanguardTechIot/storepulse-platform | `main` (`2.1.0`), `develop`, `release/2.0.0`, `release/2.1.0`, `feature/*` |
+| `storepulse-web-application` | https://github.com/VanguardTechIot/storepulse-web-application | `main` (`3.1.0`), `develop`, `release/3.0.0`, `release/3.1.0`, `feature/*` |
+| `storepulse-edge` | https://github.com/VanguardTechIot/storepulse-edge | `main` (`2.0.0`), `develop`, `release/2.0.0`, `feature/*` |
+| `storepulse-mobile` | https://github.com/VanguardTechIot/storepulse-mobile | `main` (`2.0.1`), `develop`, `release/2.0.0`, `release/2.0.1`, `feature/*` |
+| `storepulse-embdded-app` | https://github.com/VanguardTechIot/storepulse-embdded-app | `main` (`2.0.1`), `develop`, `release/2.0.0`, `release/2.0.1`, `feature/*` |
+| `storepulse-landing-page` | https://github.com/VanguardTechIot/storepulse-landing-page | `main` (`2.1.0`), sin cambios en el sprint |
+| `storepulse-report` | https://github.com/VanguardTechIot/storepulse-report | `main` (`3.2.0`), `develop`, `feature/*` |
+
+La siguiente tabla reúne una muestra representativa de *commits* del Sprint 3 (Conventional Commits y ramas GitFlow):
+
+| Repository | Branch | Commit Id | Commit Message | Commit Message Body | Commited on (Date) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `storepulse-embdded-app` | `develop` | `6f232462f57d7b77d1d86ac72ce5a7165bd6be8f` | `feat(smoke-node): add mq-2 smoke node reporting to the edge` | — | 2026-11-19 |
+| `storepulse-embdded-app` | `develop` | `2e34d5968952408bbf71b0da629ca847e6ac9fe2` | `feat(smoke-node): add SmokeSensor with mq-2 warm-up, ppm conversion and alarm hysteresis` | — | 2026-11-24 |
+| `storepulse-embdded-app` | `develop` | `de0f30e34234128354a2a8cf14936290e6faffd0` | `feat(common-area-node): capture an image on motion and store it on the microsd` | — | 2026-11-20 |
+| `storepulse-embdded-app` | `develop` | `ca674b02d3f041d2b1f320e05b56c13d5d5c662b` | `feat(common-area-node): send a heartbeat so the node stays connected without motion` | — | 2026-11-26 |
+| `storepulse-embdded-app` | `develop` | `d101502100e53309490504816ecd2c26804ff920` | `feat(consumption-node): enhance WaterConsumptionSensor with pulse counting and flow reporting` | — | 2026-11-22 |
+| `storepulse-embdded-app` | `develop` | `b684f72e6c77ccf88cca9de6a2d0a5c28ac13944` | `feat(consumption-node): read the PZEM-004T energy counter over Modbus-RTU` | — | 2026-11-27 |
+| `storepulse-embdded-app` | `develop` | `158fd10773e7ffba5b9595617a36d22bb6174433` | `feat(intrusion-node): confirm intrusion from consecutive PIR readings` | — | 2026-11-24 |
+| `storepulse-embdded-app` | `develop` | `2cec7998872581cca71428802f8b5460c493e184` | `feat(wokwi): add the intrusion node simulation with the ESP32 and the PIR sensor` | — | 2026-11-24 |
+| `storepulse-embdded-app` | `develop` | `928dd35566a3b3c50cd32d45941a7ecc806f11a6` | `feat(smoke-node): send the node type when authenticating` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `3b94f1aaa67ba0ef1b361f695046ad0d8144a014` | `feat(iam): add edge gateway aggregate and api key` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `bf352538c99610fa656c07e098b6bd95fb3b32a5` | `feat(iam): authenticate the edge gateway with the X-Edge-Key header` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `3b5816219752b98d69b6446b8743a4a2b776dc98` | `feat(assets): record, register and reject detected nodes` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `e13c671d52ad9b401b07f1b2c0fff44fe0498904` | `feat(monitoring): accept edge telemetry only from devices of its gallery` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `e6f77bbd345381f4398b67450a08de9d6750c209` | `feat(safety): notify the gallery administrator of emergency alerts` | — | 2026-11-30 |
+| `storepulse-platform` | `develop` | `337c64b76a72427b5c4df6c807831e09cba12a53` | `feat(subscriptions): charge plans through stripe checkout` | — | 2026-11-30 |
+| `storepulse-edge` | `develop` | `b44409b800ac845acaea8c54dc20d446506f7a45` | `feat(api): integrate Flask OpenAPI for enhanced API documentation and update routes` | — | 2026-11-17 |
+| `storepulse-edge` | `develop` | `451deaa1027a54cb434834c1dd8d3a28641266cb` | `feat(shared): authenticate the backend client with the edge key` | — | 2026-11-30 |
+| `storepulse-edge` | `develop` | `7627fa95a54b30b4a69f41efb077c9d8cf3fb303` | `feat(iam): sync the gallery catalog and report detected nodes` | — | 2026-11-30 |
+| `storepulse-edge` | `develop` | `86a59d7ed9ae8c19e54a7dcc9734e9f7ff0ee571` | `test(iam): cover gallery devices and detected nodes` | — | 2026-11-30 |
+| `storepulse-web-application` | `develop` | `111fcba409f83dcaefd2dc162fbedeb4e24933e4` | `feat(resource-asset): register, reject and remove devices in the store` | — | 2026-11-30 |
+| `storepulse-web-application` | `develop` | `af7851a1f3a986ae7afdc67c958fca3c6010f2d9` | `feat(resource-asset): show pending nodes and the remove action` | — | 2026-11-30 |
+| `storepulse-web-application` | `develop` | `55cbe890572f8a207a197cf65c28613738d7d065` | `feat(subscriptions): pay plans through stripe checkout` | — | 2026-11-30 |
+| `storepulse-mobile` | `develop` | `5bf566b5017f964cfa1ca5677590ca67bb13b1d8` | `feat(safety): add alerts list and incident detail views` | — | 2026-11-30 |
+| `storepulse-mobile` | `develop` | `2a3643e8fb35993d67fc129c37db17f335d77634` | `feat(communication): add tenant notifications view` | — | 2026-11-30 |
+| `storepulse-mobile` | `develop` | `3f0f4406175613a6b0ae8d35cd9158fec46b55f1` | `feat(subscriptions): pay plans through stripe checkout` | — | 2026-11-30 |
+| `storepulse-mobile` | `develop` | `c27acb4171855489eafd8187ba1a68669c670045` | `build(android): upgrade gradle to 9.3.1 and the android gradle plugin to 9.1.1` | — | 2026-11-30 |
+
+### 6.2.3.5. Testing Suite Evidence for Sprint Review
+
+Las suites se ejecutaron sobre la rama `main` de cada repositorio, en las versiones publicadas al cierre del Sprint 3:
+
+| Repositorio | Framework de Pruebas | Alcance Verificado | Resultado de Ejecución |
+| :--- | :--- | :--- | :--- |
+| `storepulse-platform` (`2.1.0`) | JUnit 5, Mockito, Spring Boot MockMvc y ArchUnit (`./mvnw test`) | 33 clases de prueba: reglas de dominio, servicios de aplicación, controladores REST, arranque del contexto y arquitectura por Bounded Context. Se agregan las reglas de los nodos detectados y el pago con Stripe Checkout. | **114 pruebas ejecutadas, 0 fallos, 0 errores, 0 omitidas (`BUILD SUCCESS`)** |
+| `storepulse-web-application` (`3.1.0`) | Vitest (`ng test --watch=false`) | 23 archivos `.spec.ts` sobre entidades, *value objects*, *stores* con señales, interceptor IAM y manejo de errores de la API. | **23 archivos de prueba, 83 pruebas aprobadas** |
+| `storepulse-edge` (`2.0.0`) | `unittest` de Python con el cliente de pruebas de Flask y SQLite temporal | Analítica local de extremo a extremo y, desde este sprint, la autenticación de nodos con la clave común, el reporte de nodos nuevos y la sincronización del catálogo de la galería. | **16 pruebas ejecutadas, OK (0 fallos)** |
+| `storepulse-mobile` (`2.0.1`) | `flutter_test` | Reglas de dominio de IAM y Profiles, `SubscriptionViewModel` con el checkout de Stripe simulado y pruebas de *widgets*. | **13 pruebas en 4 archivos `.dart`** |
+
+La siguiente tabla resume los casos de prueba agregados o actualizados en el Sprint 3:
+
+| Test Id | Tipo | Archivo | Related Story | Escenario de aceptación / Verificación | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TS3-01 | Unitaria (Dominio) | `storepulse-platform/.../assets/.../DetectedIoTDeviceTest.java` | US-14, TS-11 | Un nodo detectado queda pendiente con su número de serie en mayúsculas, toma su tipo cuando lo reporta, vuelve a pendiente si se retira su dispositivo, no se rechaza si ya está registrado y conserva el rechazo al detectarse de nuevo (5 casos). | PASSED |
+| TS3-02 | Unitaria (Aplicación) | `storepulse-platform/.../subscriptionspayments/.../SubscriptionCommandServiceImplTest.java` | US-44, TS-27 | Inicia el checkout con el precio del plan, activa la suscripción cuando la sesión está pagada, rechaza una sesión no pagada, no cobra dos veces la misma sesión y aísla las suscripciones de otro administrador (8 casos). | PASSED |
+| TS3-03 | Integración (Edge) | `storepulse-edge/test/test_iam_gallery_devices.py` | MS-01, MS-02, TS-26 | Acepta un número de serie registrado sin importar mayúsculas, rechaza una clave incorrecta sin reportar el nodo, reporta un nodo desconocido una sola vez con su tipo y conserva el catálogo cuando la plataforma no responde (8 casos). | PASSED |
+| TS3-04 | Unitaria (Mobile) | `storepulse-mobile/test/subscription_view_model_test.dart` | US-44, US-45 | Verifica el flujo de suscripción con el checkout de Stripe simulado y la separación de vistas por rol (3 casos). | PASSED |
+| TS3-05 | Arquitectura / DDD | `storepulse-platform/.../ArchitectureTest.java` | TS-01 – TS-28 | Las nuevas dependencias entre IAM, Resource and Asset Management, Monitoring y Safety se mantienen a través de las fachadas de contexto (4 reglas ArchUnit). | PASSED |
+
+### 6.2.3.6. Execution Evidence for Sprint Review
+
+Durante la Sprint Review del **Sprint 3** se demostró el recorrido completo de un nodo nuevo, desde que se enciende hasta que su alerta llega al administrador y al inquilino:
+
+1. **Embedded Application (`storepulse-embdded-app`)**: los nodos de humo, intrusión, consumo y área común se autentican en la Edge API con la clave común y su tipo, y envían su telemetría; el nodo de intrusión activa su alarma local fuera del horario de atención.
+2. **Edge API (`storepulse-edge`)**: reporta a la REST API cada nodo desconocido como pendiente, evalúa localmente las reglas de seguridad y sincroniza la telemetría y el catálogo cada 30 segundos con su propia clave (`X-Edge-Key`).
+3. **Web Application (`storepulse-web-application`)**: el administrador ve el nodo pendiente con su número de serie y su tipo, lo registra en un local o lo rechaza, y paga su plan con Stripe Checkout.
+4. **REST API (`storepulse-platform`)**: acepta solo la telemetría de los dispositivos de la galería del Edge, genera la alerta, notifica al inquilino y envía por correo al administrador las alertas de emergencia.
+5. **Mobile Application (`storepulse-mobile`)**: el administrador consulta las alertas de la galería y el inquilino las de su local, con su detalle y sus notificaciones.
+
+**Evidencia de ejecución — Edge API (detección de un nodo nuevo)**
+
+![Detección de un nodo nuevo en la Edge API](../../assets/sprints/sprint-3/execution-edge-node-detection.jpeg)
+
+**Evidencia de ejecución — Web Application (nodos pendientes)**
+
+![Nodos pendientes en la Web Application](../../assets/sprints/sprint-3/execution-web-pending-nodes.png)
+
+**Evidencia de ejecución — Pago con Stripe Checkout**
+
+![Pago de un plan con Stripe Checkout](../../assets/sprints/sprint-3/execution-stripe-checkout.png)
+
+**Evidencia de ejecución — Mobile Application (alertas)**
+
+![Alertas en la Mobile Application](../../assets/sprints/sprint-3/execution-mobile-alerts.jpg)
+
+### 6.2.3.7. Services Documentation Evidence for Sprint Review
+
+En el Sprint 3 se agregaron o modificaron los siguientes endpoints. Los demás se mantienen como se documentaron en la sección 6.2.2.7.
+
+**Backend Desplegado**
+
+[Ver Swagger API Documentation](https://storepulse-platform-production.up.railway.app/swagger-ui.html)
+
+| Servicio | Método | Endpoint | Función | Autenticación |
+|---|---|---|---|---|
+| Resource and Asset Management | POST | **/api/v1/detected-iot-devices** | El Edge reporta un nodo desconocido; responde `202` si queda pendiente y `204` si ya está registrado. | `X-Edge-Key` |
+| Resource and Asset Management | GET | **/api/v1/detected-iot-devices** | Lista los nodos pendientes de la galería del administrador. | JWT |
+| Resource and Asset Management | POST | **/api/v1/detected-iot-devices/{id}/registration** | Registra el nodo pendiente en un local o un área común. | JWT |
+| Resource and Asset Management | POST | **/api/v1/detected-iot-devices/{id}/rejection** | Rechaza el nodo pendiente. | JWT |
+| Resource and Asset Management | GET | **/api/v1/iot-devices/edge-catalog** | Entrega al Edge el catálogo de dispositivos registrados de su galería. | `X-Edge-Key` |
+| Resource and Asset Management | DELETE | **/api/v1/iot-devices/{iotDeviceId}** | Retira un dispositivo registrado, que vuelve a quedar pendiente. | JWT |
+| Service Execution and Monitoring | POST | **/api/v1/telemetry** | Recibe la telemetría; con `X-Edge-Key` acepta solo dispositivos de la galería del Edge. | JWT o `X-Edge-Key` |
+| Safety and Emergencies | GET | **/api/v1/safety-rules** | Entrega las reglas de seguridad al usuario o al Edge. | JWT o `X-Edge-Key` |
+| Subscriptions and Payments | POST | **/api/v1/subscriptions/checkout-sessions** | Crea la sesión de Stripe Checkout del plan elegido y devuelve su URL. | JWT |
+| Subscriptions and Payments | POST | **/api/v1/subscriptions/checkout-sessions/{sessionId}/confirmation** | Confirma con Stripe la sesión pagada y activa la suscripción. | JWT |
+
+En la Edge API, la autenticación de nodos (`POST /api/v1/iam/authentications`) acepta la clave común de la galería y el tipo del nodo, y responde `200` (nodo registrado), `403` (nodo pendiente de registro) o `401` (clave incorrecta). La documentación OpenAPI de la Edge API se publica con `flask-openapi`.
+
+### 6.2.3.8. Software Deployment Evidence for Sprint Review
+
+Al cierre del **Sprint 3**, los productos de **StorePulse** se encuentran desplegados según su entorno de ejecución:
+
+| Producto | Plataforma / Entorno | Versión / Tag | Enlace de Despliegue / Artefacto |
+| :--- | :--- | :--- | :--- |
+| **StorePulse Platform (REST API)** | Railway (`storepulse-platform-production`) + Swagger UI | `2.1.0` | https://storepulse-platform-production.up.railway.app/api/v1 |
+| **StorePulse Web Application** | Firebase Hosting (`storepulse-web-app`) | `3.1.0` | https://storepulse-web-app.web.app |
+| **StorePulse Landing Page** | GitHub Pages | `2.1.0` | https://vanguardtechiot.github.io/storepulse-landing-page/ |
+| **StorePulse Mobile (Android)** | Firebase App Distribution (`storepulse-mobile`) | `2.0.1` | Distribución por invitación a los verificadores del equipo (APK Android) |
+| **StorePulse Edge API** | Gateway en la red local de la galería (`python main.py`) | `2.0.0` | https://github.com/VanguardTechIot/storepulse-edge/releases/tag/2.0.0 |
+| **StorePulse Embedded** | Nodos ESP32 (PlatformIO) y simulaciones Wokwi | `2.0.1` | https://github.com/VanguardTechIot/storepulse-embdded-app/releases/tag/2.0.1 |
+
+La configuración de cada despliegue se describe en la sección 6.1.4. Las siguientes figuras muestran el despliegue de la REST API `2.1.0` en Railway, la publicación de la Web Application `3.1.0` en Firebase Hosting (versión `f6d116` del 30/11/2026, que reemplaza a la `2.0.0` del 10/11/2026) y la distribución de la Mobile Application `2.0.1`:
+
+![Despliegue de la REST API 2.1.0 en Railway](../../assets/sprints/sprint-3/deployment-railway-2.1.0.jpeg)
+
+![Publicación de la Web Application 3.1.0 en Firebase Hosting](../../assets/sprints/sprint-3/deployment-firebase-hosting-3.1.0.png)
+
+La versión `2.0.1 (4)` de la Mobile Application se publicó en Firebase App Distribution el 30 de noviembre de 2026, con invitación a seis verificadores del equipo:
+
+![Distribución de StorePulse Mobile 2.0.1 en Firebase App Distribution](../../assets/sprints/sprint-3/deployment-app-distribution-2.0.1.png)
+
+### 6.2.3.9. Team Collaboration Insights during Sprint
+
+En el **Sprint 3** la colaboración se concentró en la **Embedded Application**, donde los seis integrantes construyeron los cuatro nodos ESP32 en paralelo, cada uno en su rama `feature/*` y su entorno de PlatformIO. Sobre esa base, el equipo integró la conexión de nodos nuevos en la REST API, la Edge API y la Web Application, y el pago con Stripe Checkout en la REST API, la Web Application y la Mobile Application.
+
+Las cifras corresponden al periodo del 16 al 30 de noviembre de 2026 y excluyen los merges:
+
+| Repositorio | Autores | Commits | Releases publicados |
+| :--- | :---: | :---: | :--- |
+| `storepulse-embdded-app` | 6 | 72 | `2.0.0`, `2.0.1` |
+| `storepulse-platform` | 2 | 10 | `2.0.0`, `2.1.0` |
+| `storepulse-mobile` | 2 | 10 | `2.0.0`, `2.0.1` |
+| `storepulse-edge` | 2 | 9 | `2.0.0` |
+| `storepulse-web-application` | 2 | 6 | `3.0.0`, `3.1.0` |
+
+En conjunto, el equipo registró **107 commits** en los cinco repositorios de producto durante el sprint. El 67 % se concentró en `storepulse-embdded-app`, con commits de los seis integrantes.
+
+Las siguientes figuras muestran la sección **Insights > Pulse** de GitHub de cada repositorio con el periodo de un mes (30 de octubre al 30 de noviembre de 2026), que contiene el sprint completo; por ello, sus totales incluyen también commits de la última semana del Sprint 2 y superan los de la tabla anterior:
+
+![GitHub Pulse del repositorio storepulse-embdded-app](../../assets/sprints/sprint-3/pulse-storepulse-embdded-app-tb2.png)
+
+![GitHub Pulse del repositorio storepulse-platform](../../assets/sprints/sprint-3/pulse-storepulse-platform-tb2.png)
+
+![GitHub Pulse del repositorio storepulse-mobile](../../assets/sprints/sprint-3/pulse-storepulse-mobile-tb2.png)
+
+![GitHub Pulse del repositorio storepulse-edge](../../assets/sprints/sprint-3/pulse-storepulse-edge-tb2.png)
+
+![GitHub Pulse del repositorio storepulse-web-application](../../assets/sprints/sprint-3/pulse-storepulse-web-application-tb2.png)
