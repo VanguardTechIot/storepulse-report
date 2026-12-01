@@ -4,72 +4,33 @@
 
 ### Conclusiones
 
-StorePulse responde a una necesidad real del negocio: la gestión de galerías comerciales sigue dependiendo de
-inspecciones manuales, WhatsApp y prorrateos estimados, mientras que los administradores e inquilinos no cuentan con
-información verificable ni alertas automáticas. Las entrevistas confirmaron que este problema afecta a ambos segmentos
-y validan el objetivo general del proyecto.
+StorePulse responde a una necesidad real del negocio: la gestión de galerías comerciales sigue dependiendo de inspecciones manuales, WhatsApp y prorrateos estimados, mientras que los administradores e inquilinos no cuentan con información verificable ni alertas automáticas. Las entrevistas de needfinding confirmaron este problema en ambos segmentos y las entrevistas de validación del Sprint 3 contrastaron la solución con usuarios reales de cada uno.
 
-La solución no solo mejora la operación, sino que también fortalece la confianza entre las partes. El control de acceso
-por rol es esencial para la adopción: los inquilinos aceptan la instalación del sistema solo si su información queda
-aislada y protegida, mientras el administrador obtiene la visión consolidada del inmueble. Esta decisión se mantuvo
-hasta la implementación, donde la aplicación web queda reservada al Gallery Administrator y el inquilino es dirigido a la
-aplicación móvil.
+El control de acceso por rol es esencial para la adopción: los inquilinos aceptan la instalación del sistema solo si su información queda aislada y protegida, mientras el administrador obtiene la visión consolidada del inmueble. Esta decisión se mantuvo hasta la implementación: la Web Application queda reservada al Gallery Administrator, la Mobile Application atiende al administrador y al inquilino, y la REST API filtra cada consulta según la galería y el local del usuario.
 
-El proyecto mantiene una trazabilidad sólida desde la evidencia hasta el producto. Las entrevistas sustentaron los
-arquetipos, las hipótesis y el Impact Mapping; estas decisiones se convirtieron en historias del backlog, luego en los
-diez Bounded Contexts del diseño táctico y finalmente en los wireframes, mock-ups y prototipos del Capítulo V, que
-referencian las user stories que cubre cada pantalla.
+El proyecto mantiene una trazabilidad sólida desde la evidencia hasta el producto. Las entrevistas sustentaron los arquetipos, las hipótesis y el Impact Mapping; estas decisiones se convirtieron en historias del backlog, luego en los Bounded Contexts del diseño táctico y finalmente en el código de cada producto, organizado por contexto con DDD y Clean Architecture tanto en la REST API como en la Web Application, la Mobile Application y la Edge API.
 
-El diseño táctico quedó completo para los diez Bounded Contexts del Context Map, incluido Utility Billing, que en la
-entrega anterior estaba pendiente. Con ello, cada contexto cuenta con sus capas de dominio, interfaz, aplicación e
-infraestructura, y con sus diagramas de componentes, de clases y de base de datos, lo que dio una base común para que
-cada integrante implementara su parte de la aplicación web.
+Al cierre del Sprint 3 la solución IoT funciona de extremo a extremo. Los cuatro nodos ESP32 (humo, intrusión, consumo y área común) envían su telemetría a la Edge API, que evalúa localmente las reglas de seguridad y sincroniza con la REST API desplegada en Railway; las alertas llegan al administrador por correo y en la Mobile Application, y al inquilino en la vista de su local. La arquitectura con Edge permite que los nodos sigan detectando intrusión y humo aunque se pierda la conexión a internet, y que los eventos se sincronicen con su fecha y hora originales al restablecerse.
 
-El diseño de la experiencia se sustentó en un Style Guide con tokens de color, tipografía y espaciado, y en una
-arquitectura de información bilingüe (inglés y español). La consistencia entre el Landing Page y la aplicación web,
-exigida por el enunciado, se apoya en estas mismas definiciones. El diseño del dispositivo IoT siguió la metodología de
-doce pasos y propone nodos independientes por función sobre ESP32, de modo que la falla de un nodo no afecta a los demás.
+La conexión de nodos nuevos sin registro manual resolvió dos problemas operativos detectados en el Sprint 2. El Edge se autentica con su propia clave en lugar del token de un usuario que vencía cada 24 horas, y un nodo desconocido se reporta como pendiente para que el administrador lo registre en un local desde la Web Application, sin cargar números de serie a mano ni reiniciar servicios.
 
-En el Sprint 1 el equipo cumplió el Sprint Goal: el Landing Page se publicó en GitHub Pages con las nueve Visitor
-Stories comprometidas (12 Story Points) y sus 13 escenarios de aceptación BDD aprobados, y la aplicación web se desplegó
-en Firebase Hosting. El trabajo se organizó con GitFlow y Conventional Commits, y la matriz de liderazgo y colaboración
-permitió que los seis integrantes participaran en la implementación del Landing Page, como exige el enunciado.
+Los tres sprints cumplieron sus objetivos con entregas incrementales y verificadas. El Sprint 1 publicó el Landing Page y la base de la Web Application; el Sprint 2 desplegó la REST API, la Web Application integrada, la primera versión de la Mobile Application y de la Edge API; y el Sprint 3 completó la Embedded Application, el cobro de planes con Stripe Checkout y las alertas de emergencia, con 16 de 17 tareas terminadas y las suites de pruebas en verde en cada repositorio.
 
-La integración de la aplicación web mostró la importancia de acordar convenciones antes de desarrollar en paralelo. Al
-unir el trabajo de varios integrantes surgieron conflictos en los componentes compartidos (clases base, traducciones,
-estilos y layout). Se resolvieron adoptando un solo patrón para todo el proyecto: interfaces de repositorio en la capa
-de dominio con su implementación en infraestructura, un único servicio de traducción con claves comunes y un layout
-compartido que integra la sesión del usuario.
+El trabajo con GitFlow, Conventional Commits y releases versionados permitió integrar el aporte de los seis integrantes en siete repositorios sin perder estabilidad. Acordar primero los contratos compartidos (errores de la API, fachadas entre contextos, claves del Edge y de los nodos) antes de desarrollar en paralelo redujo los conflictos de integración que se presentaron en el Sprint 1.
 
 ### Recomendaciones
 
-Alinear el Sprint 1 del informe con el estado real de la aplicación web. La sección 6.2.1 describe solo la
-configuración base de Angular, pero el repositorio ya contiene los diez Bounded Contexts implementados y desplegados.
-Se recomienda registrar ese avance como parte del Sprint 2, con sus user stories, tareas y evidencias, y completar los
-identificadores y fechas reales de commits que siguen pendientes en la tabla de 6.2.1.4.
+Completar el servicio de notificaciones. El envío de correos con Resend y las notificaciones push con Firebase Cloud Messaging quedaron en progreso al cierre del Sprint 3; al integrarlos, conviene actualizar la sección 4.2.10, los diagramas de Safety and Emergencies y la configuración de despliegue de la sección 6.1.
 
-Construir y documentar la REST API en el Sprint 2. Hoy la aplicación web trabaja contra un servidor de datos local
-(json-server) y varios contextos aún usan datos en memoria. Al implementar la REST API con Spring Boot y Spring Data
-JPA, documentarla con OpenAPI (Swagger) y desplegarla, solo cambiará la implementación de cada repositorio
-de infraestructura, gracias a la separación por capas aplicada.
+Validar los nodos con hardware real en una galería piloto. Las pruebas del Sprint 3 se hicieron con simulaciones en Wokwi y chips personalizados; una instalación piloto permitiría calibrar los umbrales del sensor MQ-2, la sensibilidad del PIR y la precisión del YF-S201 y del PZEM-004T en condiciones reales.
 
-Ampliar la suite de pruebas de la aplicación web y reportarla en el informe. Existen pruebas unitarias del dominio en
-la mayoría de contextos, pero Resource and Asset Management, Utility Billing y los componentes compartidos aún no
-tienen pruebas. Junto con las pruebas unitarias y de integración de la REST API, deben incluirse en la sección de
-Testing Suite Evidence del siguiente sprint.
+Preparar el Edge y los secretos para producción. El Edge debe ejecutarse en un dispositivo dedicado de la galería con un servidor WSGI en lugar del servidor de desarrollo de Flask, y las claves (Stripe, Edge, nodos y JWT) deben rotarse y administrarse desde un gestor de secretos al pasar de los entornos de prueba a producción.
 
-Cumplir los requisitos transversales del enunciado en la aplicación web. Falta publicar la página de Términos y
-condiciones enlazada desde el footer de la aplicación (en el Landing Page ya existe). También conviene corregir el
-contraste de los colores de estado (éxito y advertencia), que alcanzan entre 3,0:1 y 3,3:1 y no llegan al 4,5:1 del
-criterio WCAG 2.1 AA declarado en el Style Guide.
+Automatizar la integración continua. Ejecutar las suites de pruebas y el build de cada repositorio en cada pull request evitaría regresiones al integrar ramas, y permitiría detectar a tiempo problemas como un archivo de dependencias desincronizado.
 
-Mantener el informe consistente con las decisiones técnicas. La sección 5.2 indica que la aplicación web usa
-`ngx-translate`, pero durante la integración se reemplazó por un servicio de traducción propio. Además, conviene
-resolver las advertencias de tamaño del build de producción y unificar la ubicación de los archivos de rutas entre
-contextos.
+Ampliar la cobertura de pruebas. La Mobile Application cuenta con pocas pruebas automatizadas frente a la REST API y la Web Application, y el firmware de los nodos se verifica principalmente mediante simulación; conviene agregar pruebas de los ViewModels móviles y pruebas unitarias de la lógica de los sensores.
 
-Preparar el alcance de la siguiente entrega. Según el enunciado, en el Sprint 2 debe desplegarse la primera versión de
-la aplicación móvil y de las demás aplicaciones (Edge API y Embedded Application).
+Agregar actualizaciones remotas del firmware (OTA). Con nodos instalados en muchos locales, actualizar el firmware por cable no escala; las actualizaciones OTA desde el Edge reducirían el costo de mantenimiento y el tiempo de corrección de fallas.
 
 ## Video About-the-Team
 El video presenta al equipo VanguardTech y su experiencia en el desarrollo de StorePulse.
