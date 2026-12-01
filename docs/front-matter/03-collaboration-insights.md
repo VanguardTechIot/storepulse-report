@@ -54,6 +54,32 @@ Joaquín estructuró y documentó íntegramente el Sprint 2 (sección 6.2.2: Spr
 
 Miguel Juan Diego incorporó su perfil de integrante en el Capítulo I (`10-startup-profile.md`) con su fotografía oficial en `assets/team/` y colaboró en la actualización de los productos digitales vinculados al Sprint 2.
 
+**Reporte de colaboración de la entrega del TB2**
+
+**Renzo Araujo Ingunza**
+
+Renzo completó el registro de las entrevistas de validación del segmento inquilino (sección 6.3.3), con los datos y el resumen de las entrevistas de Fernanda y Abraham.
+
+**Sebastián Córdova Valdivia**
+
+Sebastián registró la primera entrevista de validación del segmento inquilino (sección 6.3.3), la de Eduardo, y corrigió el enlace de su video para que la evidencia quedara accesible.
+
+**Diaz Gutierrez, Henry Kevin**
+
+Henry lideró el nodo de intrusión de la Embedded Application, cuya tarea, evidencia y pruebas se documentan en el Sprint 3 (sección 6.2.3).
+
+**Angelo Curi Marcelo**
+
+Angelo lideró el nodo de humo, el pago con Stripe Checkout, el correo de alertas de emergencia y las alertas de la Mobile Application, que se documentan en los Bounded Contexts Subscriptions and Payments y Safety and Emergencies (Capítulo IV) y en el Sprint 3 (sección 6.2.3).
+
+**Joaquín Enrique Carranza Tesén**
+
+Joaquín actualizó al Sprint 3 los Bounded Contexts del Capítulo IV (IAM, Resource and Asset Management, Service Execution and Monitoring, Subscriptions and Payments y Safety and Emergencies) con sus diagramas, la sección 6.1, y documentó el Sprint 3 completo (sección 6.2.3) con sus evidencias en `assets/sprints/sprint-3/`. Además, actualizó las conclusiones y recomendaciones, el Student Outcome TB2, la portada, el Anexo A y el Registro de Versiones, y publicó el release `4.0.0`.
+
+**Miguel Juan Diego Esquivel León**
+
+Miguel Juan Diego registró la segunda entrevista de validación del segmento inquilino (sección 6.3.3) con su imagen de evidencia.
+
 ### Evidencias de Analíticos y Commits en GitHub
 
 **Reporte de colaboración de la entrega del AV1**
@@ -80,5 +106,11 @@ El siguiente gráfico de **GitHub Insights > Pulse** refleja la actividad colabo
 El siguiente gráfico muestra la evolución de ramas `feature/*`, fusiones hacia `develop` y actualización de `main` durante la fase final del Sprint 2 / AV2.
 
 ![Network Graph Insights AV2](../../assets/team/insights/network-graph-insights-av2.png)
+
+**Reporte de colaboración de la entrega del TB2**
+
+El siguiente gráfico de **GitHub Insights > Pulse** refleja la actividad colaborativa en `storepulse-report` en el último mes (30 de octubre al 30 de noviembre de 2026), que incluye el Sprint 3: **6 autores** con **101 commits** (excluyendo merges) y la publicación del release `4.0.0`.
+
+![Pulse Insights TB2 storepulse-report](../../assets/team/insights/pulse-insights-storepulse-report-tb2.png)
 
 <div style="page-break-after: always;"></div>
