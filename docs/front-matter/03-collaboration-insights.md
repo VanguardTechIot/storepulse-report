@@ -113,4 +113,10 @@ El siguiente gráfico de **GitHub Insights > Pulse** refleja la actividad colabo
 
 ![Pulse Insights TB2 storepulse-report](../../assets/team/insights/pulse-insights-storepulse-report-tb2.png)
 
+**Ramificación del proyecto usando GitFlow (TB2):**
+
+El siguiente gráfico muestra las ramas `feature/*` del Sprint 3 fusionadas hacia `develop` y la actualización de `main` con el release `4.0.0`.
+
+![Network Graph Insights TB2](../../assets/team/insights/network-graph-insights-tb2.png)
+
 <div style="page-break-after: always;"></div>
