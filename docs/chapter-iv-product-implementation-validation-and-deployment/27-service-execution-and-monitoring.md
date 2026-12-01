@@ -58,7 +58,7 @@ La **Domain Layer** contiene las reglas de negocio relacionadas con la telemetr�
 | `Consumption` | Identificar el periodo mensual de una lectura y sumar cada lectura al total del periodo. |
 | `MeasurementType` | Indicar la unidad de cada tipo y si corresponde a un servicio de consumo. |
 
-Solo se registra telemetría de dispositivos existentes y activos. Cuando la telemetría se registra, el dispositivo pasa a estado conectado en Resource and Asset Management junto con su último reporte, su voltaje de alimentación y sus eventos retenidos.
+Solo se registra telemetría de dispositivos existentes y activos. Desde el Sprint 3, cuando la telemetría llega de un Edge Gateway (autenticado con `X-Edge-Key`), además se exige que el dispositivo esté instalado en un recurso de la galería de ese Edge; si pertenece a otra galería, la solicitud se rechaza. Las solicitudes de usuarios no tienen esta restricción. Cuando la telemetría se registra, el dispositivo pasa a estado conectado en Resource and Asset Management junto con su último reporte, su voltaje de alimentación y sus eventos retenidos.
 
 #### Repository Abstractions
 
@@ -93,7 +93,7 @@ La **Interface Layer** proporciona los puntos de entrada mediante los cuales las
 
 | Método | Endpoint | Propósito |
 |---|---|---|
-| `POST` | `/api/v1/telemetry` | Registrar la telemetría de un dispositivo. Responde con la telemetría registrada y la evaluación de cada medición. |
+| `POST` | `/api/v1/telemetry` | Registrar la telemetría de un dispositivo. Acepta el token de un usuario o la cabecera `X-Edge-Key` del Edge Gateway. Responde con la telemetría registrada y la evaluación de cada medición. |
 | `GET` | `/api/v1/telemetry` | Consultar la telemetría de los dispositivos visibles, opcionalmente de un dispositivo con `deviceId`. |
 | `GET` | `/api/v1/telemetry/{telemetryId}` | Consultar una telemetría con sus mediciones. |
 | `GET` | `/api/v1/consumption` | Consultar el consumo por periodo de los recursos visibles, opcionalmente de un recurso con `resourceId`. |
@@ -106,7 +106,7 @@ La **Application Layer** coordina los casos de uso del contexto y conecta los co
 
 | Componente | Responsabilidad |
 |---|---|
-| `TelemetryCommandServiceImpl` | Registrar la telemetría de un dispositivo activo, informar el reporte del dispositivo, acumular el consumo del periodo y solicitar la evaluación de cada medición. |
+| `TelemetryCommandServiceImpl` | Registrar la telemetría de un dispositivo activo de la galería del Edge Gateway, informar el reporte del dispositivo, acumular el consumo del periodo y solicitar la evaluación de cada medición. |
 | `TelemetryQueryServiceImpl` | Consultar telemetría por identificador y por dispositivos. |
 | `ConsumptionQueryServiceImpl` | Consultar el consumo por periodo de uno o varios recursos. |
 | `SensorStatusQueryServiceImpl` | Obtener la lectura más reciente de cada tipo de sensor de uno o varios dispositivos. |
@@ -114,6 +114,8 @@ La **Application Layer** coordina los casos de uso del contexto y conecta los co
 | `ExternalResourceAssetService` | Consultar en Resource and Asset Management si un dispositivo está activo, el recurso donde está instalado y los dispositivos de cada recurso, y registrar cada reporte del dispositivo. |
 | `ExternalPropertyCommunicationService` | Consultar en Property Communication los recursos visibles para el usuario autenticado. |
 | `ExternalSafetyService` | Solicitar a Safety and Emergencies la evaluación de cada medición registrada. |
+| `ExternalIamService` | Consultar en Identity and Access Management la galería del Edge Gateway que envió la solicitud (vacía si la envió un usuario). |
+| `ExternalPropertyManagementService` | Consultar en Property Management los recursos vinculados a los locales de una galería. |
 
 El flujo de registro de telemetría es:
 
@@ -123,6 +125,7 @@ Edge API
 TelemetryController
    ↓
 TelemetryCommandServiceImpl
+   ├─ Identity and Access Management + Property Management: el dispositivo pertenece a la galería del Edge Gateway
    ├─ Resource and Asset Management: dispositivo activo y reporte del dispositivo
    ├─ TelemetryRepository: guardar la telemetría y sus mediciones
    ├─ ConsumptionRepository: sumar las lecturas de agua y energía al periodo
@@ -140,11 +143,11 @@ La **Infrastructure Layer** proporciona la persistencia del contexto y la recepc
 | `TelemetryRepository` | Spring Data JPA | Persistir la telemetría y sus mediciones. |
 | `ConsumptionRepository` | Spring Data JPA | Persistir el consumo por recurso, tipo de servicio y periodo. |
 | MySQL | MySQL | Almacenar la telemetría, las mediciones y el consumo. |
-| Telemetry endpoint | Python, Flask | Recibir la telemetría de los nodos en `POST /api/v1/monitoring/telemetry`, autenticados con su identificador y su API key. |
+| Telemetry endpoint | Python, Flask | Recibir la telemetría de los nodos en `POST /api/v1/monitoring/telemetry`, autenticados con su identificador y su API key propia o la clave común de nodos de la galería. |
 | `TelemetryApplicationService` | Python | Validar la telemetría, guardarla localmente, solicitar su evaluación y enviarla a la REST API. |
 | `TelemetryRepository` (Edge) | Python, Peewee, SQLite | Guardar la telemetría localmente como pendiente hasta confirmar su sincronización. |
-| `BackendTelemetryClient` | Python, HTTP | Enviar la telemetría a la REST API con su fecha original. |
-| `SynchronizationScheduler` | Python | Reintentar periódicamente el envío de la telemetría pendiente. |
+| `BackendTelemetryClient` | Python, HTTP | Enviar la telemetría a la REST API con su fecha original y la cabecera `X-Edge-Key` (`BACKEND_EDGE_KEY`), que no vence, en lugar del token de un usuario. |
+| `SynchronizationScheduler` | Python | Cada 30 segundos sincronizar el catálogo de dispositivos de la galería, reintentar el envío de la telemetría pendiente y actualizar las reglas de seguridad. |
 
 En el entorno Edge, cada nodo envía su telemetría a la Edge API. La Edge API autentica al nodo, guarda la telemetría en su base local, obtiene la respuesta de seguridad de cada medición y responde al nodo de inmediato. Cuando la REST API confirma la telemetría, la Edge API la marca como sincronizada; si no hay conexión, responde `202 Accepted`, la conserva como pendiente y la reenvía al recuperar la conexión. Cuando el almacenamiento local alcanza su capacidad máxima, se descarta primero la telemetría rutinaria más antigua para conservar los eventos de intrusión y de humo.
 
@@ -166,15 +169,15 @@ La aplicación móvil contiene la pantalla de monitoreo del local, su view model
 
 #### REST API
 
-La REST API concentra los controladores, los servicios de comandos y consultas, el dominio, los repositorios y los servicios que se comunican con otros Bounded Contexts.
+La REST API concentra los controladores, los servicios de comandos y consultas, el dominio, los repositorios y los servicios que se comunican con otros Bounded Contexts, entre ellos Identity and Access Management para conocer la galería del Edge Gateway.
 
-![StorePulse - Service Execution and Monitoring - REST API Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/service-execution-monitoring/03-service-monitoring-rest-api-component.puml&fmt=svg&v=5)
+![StorePulse - Service Execution and Monitoring - REST API Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/service-execution-monitoring/03-service-monitoring-rest-api-component.puml&fmt=svg&v=6)
 
 #### Edge API
 
-La Edge API recibe la telemetría de los nodos, la guarda localmente, solicita su evaluación de seguridad y la sincroniza con la REST API.
+La Edge API recibe la telemetría de los nodos, la guarda localmente, solicita su evaluación de seguridad y la sincroniza con la REST API autenticándose con su `X-Edge-Key`.
 
-![StorePulse - Service Execution and Monitoring - Edge Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/service-execution-monitoring/04-service-monitoring-edge-component.puml&fmt=svg&v=5)
+![StorePulse - Service Execution and Monitoring - Edge Components](https://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/VanguardTechIot/storepulse-report/refs/heads/develop/assets/architecture/service-execution-monitoring/04-service-monitoring-edge-component.puml&fmt=svg&v=6)
 
 #### Embedded Application
 
