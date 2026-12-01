@@ -25,4 +25,30 @@ note right of devices
   salted PBKDF2-SHA256 verifier.
 end note
 
+entity "gallery_devices" as galleryDevices {
+    * device_id : VARCHAR(64) <<PK>>
+    --
+    platform_device_id : INTEGER <<UNIQUE>>
+    active : BOOLEAN
+}
+
+entity "detected_nodes" as detectedNodes {
+    * device_id : VARCHAR(64) <<PK>>
+    --
+    device_type : VARCHAR(32) <<NULL>>
+    detected_at : DATETIME
+}
+
+note right of galleryDevices
+  Catalog of the IoT devices of the gallery,
+  replaced on every synchronization with
+  GET /iot-devices/edge-catalog.
+end note
+
+note right of detectedNodes
+  Nodes that presented the gallery node key
+  and wait for the administrator; deleted once
+  they appear in the catalog.
+end note
+
 @enduml

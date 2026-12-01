@@ -64,9 +64,27 @@ entity "meters" as meters {
     created_at : DATETIME
 }
 
+entity "detected_iot_devices" as detected {
+    * id : BIGINT <<PK>>
+    --
+    serial_number : VARCHAR(255) <<UK>>
+    type : VARCHAR(30) <<NULL>>
+    gallery_id : BIGINT
+    status : VARCHAR(30)
+    last_detected_at : DATETIME
+    created_at : DATETIME
+    updated_at : DATETIME
+}
+
+note right of detected
+  Nodes reported by the edge gateway.
+  On registration the serial number
+  becomes an iot_devices row.
+end note
+
 resources ||--o{ assets : contains
 assets ||--o| devices : represents
 devices ||--o{ sensors : contains
 devices ||--o{ meters : contains
 
-@enduml
+@enduml

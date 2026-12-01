@@ -19,11 +19,11 @@ Container_Boundary(restApi, "REST API - Spring Boot") {
 
     Component(monitoredResourcesController, "MonitoredResourcesController", "Spring REST Controller", "Queries the visible resources and their devices.")
 
-    Component(commandServices, "TelemetryCommandServiceImpl", "Application Service", "Registers telemetry, accumulates consumption and requests the safety evaluation.")
+    Component(commandServices, "TelemetryCommandServiceImpl", "Application Service", "Registers telemetry only of devices of the gallery of the edge gateway, accumulates consumption and requests the safety evaluation.")
 
     Component(queryServices, "Telemetry, Consumption and SensorStatus Query Services", "Application Services", "Process the monitoring queries.")
 
-    Component(outboundServices, "External Resource Asset, Property Communication and Safety Services", "Anti-Corruption Layer", "Call the facades of other Bounded Contexts.")
+    Component(outboundServices, "External Resource Asset, Property Communication, Property Management, IAM and Safety Services", "Anti-Corruption Layer", "Call the facades of other Bounded Contexts; IAM tells the gallery of the authenticated edge gateway.")
 
     Component(monitoringFacade, "MonitoringContextFacade", "Context Facade", "Exposes the monthly consumption of resources to other Bounded Contexts.")
 

@@ -13,13 +13,25 @@ Container_Boundary(webApp, "Web Application - Angular") {
 
     Component(resourceAssetUI, "Resource & Asset Management UI", "Angular", "Provides the interface for managing resources, assets and IoT devices.")
 
-    Component(resourceAssetService, "Resource & Asset Service", "Angular Service", "Consumes REST endpoints related to resources, assets and IoT devices.")
+    Component(pendingNodes, "Pending Nodes Card", "Angular Component (iot-device-list)", "Shows the nodes detected by the edge gateway with their serial number and type, and lets the administrator register them in a stand, reject them or remove a registered device.")
+
+    Component(registerDialog, "Register Device Dialog", "Angular Component", "Chooses the stand and, when the node did not report it, the device type.")
+
+    Component(resourceAssetStore, "ResourceAssetStore", "Angular Signals Store", "Keeps devices and detected devices and runs register, reject and remove.")
+
+    Component(resourceAssetService, "Resource & Asset Service", "Angular Service", "Consumes REST endpoints related to resources, assets, IoT devices and detected IoT devices.")
 }
 
 Container(restApi, "REST API", "Java, Spring Boot", "Monolithic backend that centralizes StorePulse business logic.")
 
-Rel(resourceAssetUI, resourceAssetService, "Uses")
+Rel(resourceAssetUI, resourceAssetStore, "Uses")
 
-Rel(resourceAssetService, restApi, "Consumes resource and asset services", "HTTPS/JSON")
+Rel(pendingNodes, registerDialog, "Opens")
 
-@enduml
+Rel(pendingNodes, resourceAssetStore, "Registers, rejects and removes")
+
+Rel(resourceAssetStore, resourceAssetService, "Uses")
+
+Rel(resourceAssetService, restApi, "GET/POST /detected-iot-devices, DELETE /iot-devices/{id} and resource services", "HTTPS/JSON")
+
+@enduml

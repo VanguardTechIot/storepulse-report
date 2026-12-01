@@ -50,6 +50,38 @@ package "Devices" {
     class DeviceRevoked <<Domain Error>>
 }
 
+package "Gallery Nodes" {
+
+    class GalleryDevice <<Entity>> {
+        - deviceId: str
+        - platformDeviceId: int
+        - active: bool
+    }
+
+    class DetectedNode <<Entity>> {
+        - deviceId: str
+        - deviceType: DeviceType | None
+        - detectedAt: datetime
+    }
+
+    interface GalleryDeviceRepository <<Repository>> {
+        + findByDeviceId(deviceId: str): GalleryDevice | None
+        + replaceAll(devices: list<GalleryDevice>): None
+    }
+
+    interface DetectedNodeRepository <<Repository>> {
+        + findByDeviceId(deviceId: str): DetectedNode | None
+        + findAll(): list<DetectedNode>
+        + save(node: DetectedNode): DetectedNode
+        + delete(deviceId: str): None
+    }
+
+    interface GalleryDeviceClient <<Outbound Service>> {
+        + fetchDevices(): list<GalleryDevice> | None
+        + reportDetection(deviceId: str, deviceType: DeviceType | None): bool
+    }
+}
+
 package "Users" {
 
     class AuthenticatedUser <<Value Object>> {
@@ -70,5 +102,9 @@ Device --> DeviceType
 Device ..> DeviceRevoked : raises
 DeviceRepository ..> Device : stores
 AuthenticatedUser --> Role
+DetectedNode --> DeviceType
+GalleryDeviceRepository ..> GalleryDevice : stores
+DetectedNodeRepository ..> DetectedNode : stores
+GalleryDeviceClient ..> GalleryDevice : downloads
 
 @enduml

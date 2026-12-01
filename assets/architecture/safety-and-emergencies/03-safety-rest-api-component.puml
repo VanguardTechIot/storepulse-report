@@ -23,7 +23,7 @@ Container_Boundary(restApi, "REST API - Spring Boot") {
 
     Component(queryServices, "Alert, DeviceState and SafetyRule Query Services", "Application Services", "Process the safety queries.")
 
-    Component(outboundServices, "ExternalAssetsService / ExternalAlertNotificationService", "Anti-Corruption Layer", "Read the visible devices and notify the tenant of the affected store.")
+    Component(outboundServices, "ExternalAssetsService / ExternalAlertNotificationService", "Anti-Corruption Layer", "Read the visible devices, notify the tenant of the affected store and email emergency alerts to the gallery administrator.")
 
     Component(domainModel, "Safety and Emergencies Domain", "Domain Layer", "Contains SafetyRule, Alert, DeviceState, value objects and domain events.")
 
@@ -34,7 +34,11 @@ ContainerDb(database, "Database", "MySQL", "Stores safety rules, alerts and devi
 
 Container(monitoring, "Service Execution and Monitoring", "Bounded Context", "Requests the evaluation of each measurement.")
 
-Container(otherContexts, "Resource and Asset Management, Property Management, Property Communication", "Bounded Contexts", "Provide devices, stores and tenant notifications.")
+Container(otherContexts, "Resource and Asset Management, Property Management, Property Communication, IAM", "Bounded Contexts", "Provide devices, stores, tenant notifications and the administrator email.")
+
+Component(emailSender, "EmailSender", "Shared Outbound Service", "Queues the email in Firestore for the Firebase Trigger Email extension.")
+
+System_Ext(firebase, "Firebase Trigger Email", "Delivers the queued emails.")
 
 Rel(monitoring, safetyFacade, "Requests evaluations from")
 
@@ -59,6 +63,10 @@ Rel(commandServices, repositories, "Writes to")
 Rel(queryServices, repositories, "Reads from")
 
 Rel(outboundServices, otherContexts, "Calls context facades of")
+
+Rel(outboundServices, emailSender, "Emails emergency alerts through")
+
+Rel(emailSender, firebase, "Writes to the mail collection of", "Firestore")
 
 Rel(repositories, database, "Reads and writes", "Spring Data JPA")
 
